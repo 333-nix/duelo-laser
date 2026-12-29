@@ -10,8 +10,10 @@ import { banner } from './ui/banner';
 import { $, showScreen } from './ui/dom';
 import { Settings, wireSettingsPanel } from './ui/settings';
 import type { CameraError } from './platform/camera';
+import { APP } from './config';
 
 registerSW({ immediate: true });
+$('buildTag').textContent = `Versión ${APP.version} · ${APP.env}`;
 
 const settings = new Settings();
 const nickInput = $<HTMLInputElement>('nick');
@@ -25,6 +27,7 @@ const diag = () => {
   parts.push(game.detector.ready ? `${game.detector.delegate} ${game.detectRate}/s` : 'sin detector');
   parts.push(game.motion.available ? 'sensor sí' : 'sensor no');
   if (game.session && !game.session.host) parts.push(game.session.clock.synced ? `reloj ±${Math.round(game.session.clock.bestRtt / 2)} ms` : 'reloj sin sincronizar');
+  parts.push(`v${APP.version} ${APP.env}`);
   $('diag').textContent = parts.join(' · ');
 };
 const game = new Game(settings, diag);

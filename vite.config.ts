@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import pkg from './package.json' with { type: 'json' };
 
 // Served from https://<user>.github.io/duelo-laser/ on GitHub Pages.
 declare const process: { env: Record<string, string | undefined> };
@@ -7,6 +8,7 @@ const base = process.env.BASE_PATH ?? '/duelo-laser/';
 
 export default defineConfig({
   base,
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   build: { target: 'es2022', chunkSizeWarningLimit: 900 },
   plugins: [
     VitePWA({

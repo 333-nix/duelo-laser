@@ -1,4 +1,8 @@
 /** Game-wide constants. Tuning lives here so modules don't hide magic numbers. */
+declare const __APP_VERSION__: string;
+/** Shown in the menu and in the settings panel, so a bug report says which build it came from. */
+export const APP = { version: __APP_VERSION__, env: (import.meta.env.VITE_APP_ENV as string | undefined) ?? 'local' };
+
 export const MAX_LIVES = 5;
 /** Lives are counted in quarters so zone damage (¼, ½, ¾, 1) stays an integer. */
 export const QUARTERS_PER_LIFE = 4;

@@ -1,7 +1,7 @@
 {
   "name": "duelo-laser",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0-alpha",
   "type": "module",
   "description": "Láser tag con la cámara del celu: práctica, sala con vidas por zona y duelo de desenfunde.",
   "scripts": {
