@@ -43,7 +43,17 @@ Decisiones:
 - **Estado absoluto en presence:** cada jugador publica el daño total que hizo y sus vidas; si un mensaje se pierde, el siguiente lo corrige.
 - **El host manda:** elige el modo, la tabla de daño y la hora del "¡ya!". Los invitados sincronizan el reloj con él.
 - **2 jugadores por sala.** La red ya acepta más, pero con 3 o más el detector no sabe a quién le diste: haría falta identificar a cada jugador (color o marca).
-- **Nada persistente:** las salas viven solo mientras hay gente conectada.
+- **Casi nada persistente:** solo se guarda qué códigos de sala existen y quién entró, y se borran al día.
+
+## Seguridad
+
+- Cada celu inicia una **sesión anónima** de Supabase (sin mail ni contraseña).
+- Las salas se crean y se unen con dos funciones (`create_room`, `join_room`); las tablas no se pueden leer ni escribir directo.
+- Los canales de tiempo real son **privados**: las reglas sobre `realtime.messages` solo dejan escuchar, mandar y compartir presencia a quienes entraron a esa sala. Ver `supabase/migrations/`.
+- Máximo 6 celus por sala y 20 salas por hora por sesión.
+- La clave en `.env.production` es la publicable: está hecha para ir en el navegador. La clave secreta nunca está en el código.
+
+En el panel de Supabase hay que tener **Allow anonymous sign-ins** activado y, en Realtime Settings, **Allow public access** desactivado para que solo funcionen los canales privados.
 
 ## Desarrollo
 
@@ -54,7 +64,7 @@ npm test
 npm run build
 ```
 
-Para probar la sala sin Supabase, abrí dos pestañas con `?red=local`. Agregá `&debug` para tener `window.__game` en la consola.
+Para probar la sala sin Supabase, abrí dos pestañas con `?red=local` (cualquier código funciona). Agregá `&debug` para tener `window.__game` en la consola.
 
 La clave de Supabase en `.env.production` es la publicable: está pensada para ir en el navegador.
 

@@ -2,9 +2,9 @@ import './styles.css';
 import { registerSW } from 'virtual:pwa-register';
 import { Game } from './game/game';
 import { RoomSession } from './game/roomSession';
-import { ROOM_CODE, randomCode } from './net/room';
-import { SupabaseRoom } from './net/supabaseRoom';
-import { LocalRoom } from './net/localRoom';
+import { ROOM_CODE } from './net/room';
+import { supabaseRooms } from './net/supabaseRoom';
+import { localRooms } from './net/localRoom';
 import { isInstalled } from './platform/device';
 import { banner } from './ui/banner';
 import { $, showScreen } from './ui/dom';
@@ -53,7 +53,7 @@ async function play(kind: 'practice' | 'duelpractice' | 'arena'): Promise<void> 
 // ---- menu
 $('bPractice').addEventListener('click', () => void play('practice'));
 $('bDuelPractice').addEventListener('click', () => void play('duelpractice'));
-$('bCreate').addEventListener('click', () => void joinRoom(randomCode(), true));
+$('bCreate').addEventListener('click', () => void joinRoom(null, true));
 $('bJoin').addEventListener('click', () => {
   const c = $<HTMLInputElement>('code').value.trim().toLowerCase();
   if (!ROOM_CODE.test(c)) { menuMsg('El código tiene 4 letras o números.'); return; }
@@ -64,15 +64,23 @@ const fromLink = new URLSearchParams(location.search).get('sala')?.toLowerCase()
 if (fromLink && ROOM_CODE.test(fromLink)) $<HTMLInputElement>('code').value = fromLink.toUpperCase();
 
 // ---- room
-async function joinRoom(code: string, host: boolean): Promise<void> {
+async function joinRoom(code: string | null, host: boolean): Promise<void> {
   menuMsg('Conectando…');
-  const transport = new URLSearchParams(location.search).get('red') === 'local' ? new LocalRoom(code) : new SupabaseRoom(code);
-  const s = new RoomSession(transport, host, () => { game.peersChanged(); renderLobby(); diag(); });
-  try { await s.join(nick(), settings.table); }
-  catch (e) { console.error(e); menuMsg('No pude conectar con la sala. Revisá la conexión y probá de nuevo.'); await s.leave().catch(() => undefined); return; }
+  const rooms = new URLSearchParams(location.search).get('red') === 'local' ? localRooms : supabaseRooms;
+  let s: RoomSession;
+  try {
+    const room = code ? await rooms.join(code) : await rooms.create();
+    if (!room) { menuMsg('No encontré esa sala. Revisá el código o pedí uno nuevo.'); return; }
+    s = new RoomSession(room, host, () => { game.peersChanged(); renderLobby(); diag(); });
+    await s.join(nick(), settings.table);
+  } catch (e) {
+    console.error(e);
+    menuMsg(/full/.test(String(e)) ? 'Esa sala está llena.' : 'No pude conectar con la sala. Revisá la conexión y probá de nuevo.');
+    return;
+  }
   game.session = s; game.ctx.session = s;
   menuMsg('');
-  $('lobbyCode').textContent = code.toUpperCase();
+  $('lobbyCode').textContent = s.code.toUpperCase();
   $('shareMsg').textContent = '';
   showScreen('lobby');
   renderLobby();

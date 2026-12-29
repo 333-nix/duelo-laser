@@ -1,15 +1,48 @@
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
 import { SUPABASE } from '../config';
-import type { Peer, PlayerState, Room } from './room';
+import type { Peer, PlayerState, Room, RoomProvider } from './room';
 
 let client: SupabaseClient | null = null;
 function supabase(): SupabaseClient {
   if (!SUPABASE.url || !SUPABASE.key) throw new Error('Supabase is not configured');
-  client ??= createClient(SUPABASE.url, SUPABASE.key, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 20 } } });
+  client ??= createClient(SUPABASE.url, SUPABASE.key, {
+    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'duelo-auth' },
+    realtime: { params: { eventsPerSecond: 20 } }
+  });
   return client;
 }
 
-/** Room over Supabase Realtime: presence carries each player's state, broadcast carries pings. */
+/** Every phone gets an anonymous session (no email, no password); rooms and channels require it. */
+async function ensureSession(): Promise<SupabaseClient> {
+  const sb = supabase();
+  const { data } = await sb.auth.getSession();
+  if (!data.session) {
+    const { error } = await sb.auth.signInAnonymously();
+    if (error) throw new Error(`sign-in: ${error.message}`);
+  }
+  await sb.realtime.setAuth();
+  return sb;
+}
+
+export const supabaseRooms: RoomProvider = {
+  async create() {
+    const sb = await ensureSession();
+    const { data, error } = await sb.rpc('create_room');
+    if (error || typeof data !== 'string') throw new Error(`create_room: ${error?.message ?? 'no code'}`);
+    return new SupabaseRoom(data);
+  },
+  async join(code) {
+    const sb = await ensureSession();
+    const { data, error } = await sb.rpc('join_room', { p_code: code });
+    if (error) throw new Error(`join_room: ${error.message}`);
+    return data === true ? new SupabaseRoom(code) : null;
+  }
+};
+
+/**
+ * Room over a private Supabase Realtime channel: presence carries each player's
+ * state, broadcast carries pings. Only room members can join (see supabase/migrations).
+ */
 export class SupabaseRoom implements Room {
   readonly me = crypto.randomUUID();
   private ch: RealtimeChannel | null = null;
@@ -23,7 +56,7 @@ export class SupabaseRoom implements Room {
 
   join(initial: PlayerState): Promise<void> {
     this.mine = { ...initial };
-    const ch = supabase().channel(`duelo-${this.code}`, { config: { presence: { key: this.me }, broadcast: { self: false } } });
+    const ch = supabase().channel(`duelo-${this.code}`, { config: { private: true, presence: { key: this.me }, broadcast: { self: false } } });
     this.ch = ch;
     ch.on('presence', { event: 'sync' }, () => {
       const st = ch.presenceState<Partial<PlayerState>>();
@@ -38,9 +71,9 @@ export class SupabaseRoom implements Room {
     });
     return new Promise((resolve, reject) => {
       const timeout = setTimeout(() => reject(new Error('timeout')), 10000);
-      ch.subscribe(status => {
+      ch.subscribe((status, err) => {
         if (status === 'SUBSCRIBED') { clearTimeout(timeout); void ch.track(this.mine); resolve(); }
-        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { clearTimeout(timeout); reject(new Error(status)); }
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { clearTimeout(timeout); reject(err ?? new Error(status)); }
       });
     });
   }

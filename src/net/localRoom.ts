@@ -1,4 +1,4 @@
-import type { Peer, PlayerState, Room } from './room';
+import { randomCode, type Peer, type PlayerState, type Room, type RoomProvider } from './room';
 
 /**
  * Same-browser room over BroadcastChannel, for development and automated tests
@@ -44,3 +44,9 @@ export class LocalRoom implements Room {
     this.bc?.close(); this.bc = null;
   }
 }
+
+/** Same-browser rooms: any code works. */
+export const localRooms: RoomProvider = {
+  create: async () => new LocalRoom(randomCode()),
+  join: async code => new LocalRoom(code)
+};

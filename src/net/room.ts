@@ -28,6 +28,13 @@ export interface Room {
   leave(): Promise<void>;
 }
 
+/** Creates rooms (with a code the server picks) and joins them by code. */
+export interface RoomProvider {
+  create(): Promise<Room>;
+  /** null when the code doesn't exist (or expired) */
+  join(code: string): Promise<Room | null>;
+}
+
 export const ROOM_CODE = /^[a-z0-9]{4}$/;
 export function randomCode(): string {
   const a = 'abcdefghjkmnpqrstuvwxyz23456789';
