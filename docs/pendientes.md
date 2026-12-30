@@ -9,13 +9,13 @@
 
 ## Cambio de dirección (antes de repartir el juego)
 
-Pasar el repo a una organización gratis de GitHub, para que la dirección no lleve el usuario personal. Falta elegir el nombre.
+El repo pasó de la cuenta personal a la organización `333-nix` el 30/12/2026. Dirección nueva: https://333-nix.github.io/duelo-laser/
 
-- [ ] Crear la organización (la crea el dueño, desde GitHub) y transferirle el repo.
+- [x] Crear la organización y transferirle el repo.
 - [ ] Darle acceso a la app de Claude en la organización.
-- [ ] Revisar que GitHub Pages siga activo con "GitHub Actions" como origen y publicar de nuevo.
-- [ ] Si el repo cambia de nombre, cambiar `base` en `vite.config.ts`.
-- [ ] Actualizar la dirección en `CLAUDE.md` y `docs/`, y el remoto en cada copia local (`git remote set-url`).
+- [x] Actualizar la dirección en `CLAUDE.md` y `docs/`.
+- [ ] Confirmar que GitHub Pages publica en la dirección nueva.
+- [ ] Actualizar el remoto en cada copia local: `git remote set-url origin https://github.com/333-nix/duelo-laser.git`.
 - [ ] Reinstalar la app en los celus que ya la tenían: el apodo y la configuración guardados no pasan a la dirección nueva.
 
 ## Escalabilidad (backlog)
