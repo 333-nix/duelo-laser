@@ -12,9 +12,9 @@
 El repo pasó de la cuenta personal a la organización `333-nix` el 30/12/2026. Dirección nueva: https://333-nix.github.io/duelo-laser/
 
 - [x] Crear la organización y transferirle el repo.
-- [ ] Darle acceso a la app de Claude en la organización.
+- [x] Darle acceso a la app de Claude en la organización.
 - [x] Actualizar la dirección en `CLAUDE.md` y `docs/`.
-- [ ] Confirmar que GitHub Pages publica en la dirección nueva.
+- [x] Confirmar que GitHub Pages publica en la dirección nueva.
 - [ ] Actualizar el remoto en cada copia local: `git remote set-url origin https://github.com/333-nix/duelo-laser.git`.
 - [ ] Reinstalar la app en los celus que ya la tenían: el apodo y la configuración guardados no pasan a la dirección nueva.
 

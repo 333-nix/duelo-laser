@@ -1,13 +1,15 @@
 import { coverFit, toScreen, toVideo, type Cover, type Pt } from '../core/geometry';
 import { zoneAt, type Body, type Zone } from '../core/zones';
+import { BlasterView } from './blaster';
 import { $ } from './dom';
 
 const MINT = 'rgba(62,230,181,.9)', MINT_SOFT = 'rgba(62,230,181,.25)', CORAL = '#ff5a4e', CORAL_FILL = 'rgba(255,90,78,.35)';
 
-/** Everything drawn over the camera: body zones, crosshair state, laser beam, hit flash, blaster kick. */
+/** Everything drawn over the camera: body zones, crosshair state, laser beam, hit flash, blaster. */
 export class Overlay {
   private ctx: CanvasRenderingContext2D;
   private w = 0; private h = 0;
+  readonly blaster = new BlasterView($<HTMLCanvasElement>('blaster'));
   constructor(private canvas: HTMLCanvasElement, private video: HTMLVideoElement) {
     this.ctx = canvas.getContext('2d')!;
   }
@@ -58,18 +60,17 @@ export class Overlay {
   }
 
   beam(hit: boolean): void {
-    const W = innerWidth, H = innerHeight, svg = $('beam'), bw = $('blaster').getBoundingClientRect();
-    const from = { x: bw.left + bw.width * 0.15, y: bw.top + bw.height * 0.5 };
+    const W = innerWidth, H = innerHeight, svg = $('beam'), m = this.blaster.muzzle();
+    const from = { x: W / 2 + m.x, y: H / 2 + m.y };
     const col = hit ? CORAL : '#3ee6b5';
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML =
       `<line x1="${from.x}" y1="${from.y}" x2="${W / 2}" y2="${H / 2}" stroke="${col}" stroke-width="8" stroke-linecap="round"/>` +
       `<line x1="${from.x}" y1="${from.y}" x2="${W / 2}" y2="${H / 2}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` +
+      `<circle cx="${from.x}" cy="${from.y}" r="22" fill="${col}" opacity=".45"/><circle cx="${from.x}" cy="${from.y}" r="11" fill="#fff"/>` +
       (hit ? `<circle cx="${W / 2}" cy="${H / 2}" r="26" fill="none" stroke="${col}" stroke-width="6"/>` : '');
     setTimeout(() => { svg.innerHTML = ''; }, 90);
-    const blaster = $('blaster');
-    blaster.classList.add('kick');
-    setTimeout(() => blaster.classList.remove('kick'), 90);
+    this.blaster.kick();
   }
   flash(): void {
     const f = $('flash');

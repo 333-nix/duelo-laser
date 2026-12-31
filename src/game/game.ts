@@ -174,6 +174,7 @@ export class Game {
     if (t - this.rateAt > 1000) { this.detectRate = this.detections; this.detections = 0; this.rateAt = t; this.onDiag(); }
     this.mode.tick(t);
     if (fresh || this.overlay.resized()) this.overlay.draw(this.bodies);
+    this.overlay.blaster.render(this.weapon.ammo);
   };
 
   private async onVisibility(): Promise<void> {
