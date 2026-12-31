@@ -1,6 +1,6 @@
 # Duelo láser — guía para Claude Code
 
-Juego de láser tag con la cámara del celu, como web app instalable (PWA). Producción: https://facunievas.github.io/duelo-laser/
+Juego de láser tag con la cámara del celu, como web app instalable (PWA). Producción: https://333-nix.github.io/duelo-laser/
 Contexto de producto y decisiones con historia: `docs/decisiones.md`. Pendientes: `docs/pendientes.md`. Entornos (dev, local, QA): `docs/entornos.md`. Límites de los planes gratis: `docs/limites.md`.
 Versión actual: 1.0.0-alpha, entorno QA. Al cambiar de versión, actualizar `package.json` y `CHANGELOG.md`, y crear el tag `vX.Y.Z` (al 30/12/2026 el repo no tiene ningún tag, tampoco el de 1.0.0-alpha).
 
