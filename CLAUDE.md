@@ -45,11 +45,15 @@ npm run typecheck
 npm test           # vitest, una pasada, en Node (sin DOM)
 npx vitest run tests/duel.test.ts   # un solo archivo
 npx vitest         # modo watch
+npm run e2e        # en el navegador; levanta el server solo (~20 s). La primera vez: npx playwright install chromium
+E2E_SUPABASE=1 npm run e2e      # salas por el Supabase real (gasta cuota): correrlo al tocar src/net/
+E2E_URL=https://333-nix.github.io/duelo-laser/ npm run e2e   # contra la versión publicada
 npm run build      # copia el wasm de MediaPipe a public/wasm, typecheck y build en dist/
 npm run preview    # sirve dist/ para probar el build con service worker
 ```
 
-- Los tests cubren `src/core/`. Cámara, red y UI se prueban a mano; todavía no hay tests de punta a punta.
+- Los tests de `tests/` cubren `src/core/`. Los de `e2e/` prueban el juego entero en Chromium con dos celus simulados (`e2e/phone.ts`: sensor, vibración y un detector que siempre ve a alguien en la mira): QR, invitación, tutorial, duelo, Vidas, mute y skins. Correrlos al tocar UI, modos o red; no corren en GitHub.
+- No cubren la cámara ni el detector reales, ni lo propio de iPhone (audio, permisos): eso va en un celu.
 - Salas sin Supabase: dos pestañas del mismo navegador con `?red=local&debug`. `debug` expone `window.__game`. En local cualquier código sirve.
 - **Sin `?red=local`, `npm run dev` usa el Supabase de producción:** `.env.development` apunta al mismo proyecto que `.env.production`.
 - Slash commands: `/verificar`, `/modo-nuevo`, `/migracion` (en `.claude/commands/`).

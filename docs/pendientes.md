@@ -4,7 +4,9 @@
 - [ ] Probar en Chrome de Android y Chrome de iPhone (solo se probó Safari en iPhone).
 - [ ] Ajustar umbrales de inclinación (`src/core/tilt.ts`) y tamaños de zonas (`src/core/zones.ts`) con lo que se vea jugando.
 - [ ] Ver si el detector de esqueleto anda bien a distancia (es más exigente que el de cajas que había antes).
-- [ ] Tests de punta a punta con navegador (por ejemplo Playwright con cámara falsa y `?red=local`).
+- [x] Tests de punta a punta con navegador (`npm run e2e`).
+- [ ] Correr los tests de punta a punta también en GitHub.
+- [ ] Menor: al arrancar Vidas, los disparos no cuentan hasta que cada celu ve entrar al otro (~0,1 s medido con Supabase; más con mala señal).
 - [x] Entrada del invitado con un solo toque, por link o QR, y tutorial opcional.
 - [ ] Limitar los intentos de `join_room` por sesión: hoy se pueden probar códigos al azar sin tope.
 - [x] Elegir la skin del arma en el menú antes de entrar.
