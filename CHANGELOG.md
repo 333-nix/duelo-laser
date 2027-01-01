@@ -1,6 +1,8 @@
 # Changelog
 
-## Sin publicar
+## 1.0.0-alpha.1 — 2027-01-01 (QA)
+
+Reúne lo publicado desde el 30/12/2026, que salió con la versión sin actualizar.
 
 - Skins del arma: cinco para elegir en el menú (Plasma, Hielo, Faraón, Ácido y Neón). El menú muestra el arma elegida y dispara una prueba al cambiarla.
 - El juego ya no corta la música que esté sonando en el iPhone: se mezcla con ella y respeta la llave de silencio.

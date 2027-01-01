@@ -8,4 +8,4 @@
 
 La versión y el entorno se ven en el menú y en la línea de diagnóstico de Configuración, así cualquier reporte de bug dice de qué build viene.
 
-Versionado: `package.json` + tag `vX.Y.Z[-alpha]` + entrada en `CHANGELOG.md`.
+Versionado: cada publicación que cambia la app suma uno (`1.0.0-alpha.1`, `1.0.0-alpha.2`…) en `package.json`, con su entrada en `CHANGELOG.md`. GitHub controla las dos cosas en el pull request y crea el tag `v<versión>` al publicar.
