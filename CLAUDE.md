@@ -20,6 +20,7 @@ Versión actual: 1.0.0-alpha, entorno QA. Al cambiar de versión, actualizar `pa
 - **Sala:** `RoomProvider` crea o une y devuelve un `Room`; `RoomSession` lo envuelve. El estado (`PlayerState` en `src/net/room.ts`) viaja por presence; broadcast lleva solo los ping/pong del reloj.
 - **Partida:** el host arranca con `Game.hostStart()` y publica un id de partida (`g`); el invitado lo ve en `Game.followHost()` y crea el mismo modo. Lo que venga con otro id se ignora.
 - **Tiempo:** todo usa `performance.now()`, también el "¡ya!" del host. No mezclar con `Date.now()`: son relojes distintos.
+- **Cuadro que definió:** los modos con `replays` guardan en memoria el cuadro de cada disparo (`src/platform/frames.ts`) y al terminar lo muestra `src/ui/replay.ts`. No se guarda ni se manda por la red.
 - **Daño:** en cuartos de vida, siempre enteros (`QUARTERS_PER_LIFE`).
 
 ## Reglas de trabajo

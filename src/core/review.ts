@@ -39,6 +39,9 @@ export class ShotReview {
     this.pending.push(p);
   }
 
+  /** a missed shot is still waiting for frames */
+  get reviewing(): boolean { return this.pending.length > 0; }
+
   clear(): void { for (const p of this.pending) this.timers.clear(p.timer); this.pending = []; this.frames = []; }
 
   private resolve(p: Pending): void {

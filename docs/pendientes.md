@@ -1,10 +1,12 @@
 # Pendientes
 
-- [ ] Primera partida real con dos celus en sala (Supabase Realtime con canales privados todavía no se probó entre dos dispositivos).
+- [x] Primera partida real con dos celus en sala (31/12/2026).
 - [ ] Probar en Chrome de Android y Chrome de iPhone (solo se probó Safari en iPhone).
 - [ ] Ajustar umbrales de inclinación (`src/core/tilt.ts`) y tamaños de zonas (`src/core/zones.ts`) con lo que se vea jugando.
 - [ ] Ver si el detector de esqueleto anda bien a distancia (es más exigente que el de cajas que había antes).
 - [ ] Tests de punta a punta con navegador (por ejemplo Playwright con cámara falsa y `?red=local`).
+- [ ] Entrada del invitado: hoy no es intuitiva. Hay tres propuestas (un solo toque, QR, paso a paso); falta que el dueño elija.
+- [ ] Elegir la skin del arma en el menú antes de entrar (el modelo está en `src/core/blaster.ts` y los colores en `src/ui/blaster.ts`).
 - [ ] Más adelante: identificar jugadores para salas de 3+, ranking con login de Google.
 
 ## Cambio de dirección (antes de repartir el juego)

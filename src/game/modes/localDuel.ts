@@ -1,56 +1,57 @@
-import { DUEL } from '../../config';
-import { DuelRound } from '../../core/duel';
+import { countdownFrom, DuelRound } from '../../core/duel';
 import type { TiltEvent } from '../../core/tilt';
 import { BaseMode } from './mode';
 
 /** Solo duel: measures your draw and your time to a hit. */
 export class LocalDuelMode extends BaseMode {
   readonly kind = 'duelpractice' as const;
-  private round: DuelRound | null = null;
+  private round = new DuelRound('local');
   private waitingSince = 0;
   label(): string { return 'Duelo de práctica'; }
   start(): void {
-    this.over = false; this.round = null; this.waitingSince = this.ctx.now();
-    const sensor = this.ctx.holstered() !== null;
-    this.ctx.banner('Duelo', sensor ? 'Apuntá el celu al piso para empezar' : 'Sin sensor: arranca en 2 segundos');
-    if (this.ctx.holstered()) this.arm();
-  }
-  private arm(): void {
-    const t = this.ctx.now();
-    this.round = new DuelRound(`local-${t}`, t + 2000 + Math.random() * 2500, t, DUEL.timeoutMs);
-  }
-  tilt(ev: TiltEvent): void {
-    if (ev === 'lower' && !this.round && !this.over) this.arm();
-    if (ev === 'raise' && this.round) this.apply(this.round.raised(this.ctx.now()));
+    this.over = this.myShot = false; this.round = new DuelRound('local'); this.waitingSince = this.ctx.now();
+    if (this.ctx.holstered() === null) this.ctx.banner('Duelo', 'Sin sensor: la cuenta arranca en 2 segundos');
+    else this.ctx.banner('Apuntá al piso', 'La cuenta arranca cuando bajes el celu');
   }
   tick(t: number): void {
-    if (!this.round && !this.over && this.ctx.holstered() === null && t - this.waitingSince > 2000) this.arm();
-    if (this.round) this.apply(this.round.tick(t, this.ctx.holstered()));
+    const down = this.ctx.holstered();
+    if (this.round.phase === 'wait' && (down ?? t - this.waitingSince > 2000)) {
+      this.round.schedule(countdownFrom(t));
+      this.ctx.banner('Listo', 'No levantes el celu hasta el ¡ya!');
+    }
+    this.apply(this.round.tick(t, down));
+  }
+  tilt(ev: TiltEvent): void {
+    const t = this.ctx.now();
+    this.tick(t);
+    if (ev === 'raise') this.round.raised(t);
   }
   trigger(): boolean {
-    if (!this.round) return !this.over;
-    const r = this.round.trigger();
+    const t = this.ctx.now();
+    this.tick(t);
+    const r = this.round.trigger(t);
     if (r === 'shoot') return true;
     this.apply(r);
     return false;
   }
-  notBefore(): number { return this.round?.goAt ?? Infinity; }
-  hit(_z: unknown, tClick: number): void { if (this.round) this.apply(this.round.hit(tClick)); }
+  get replays(): boolean { return this.round.phase === 'go'; }
+  notBefore(): number { return this.round.goAt; }
+  hit(_z: unknown, tClick: number): void { this.apply(this.round.hit(tClick)); }
 
   private apply(ev: ReturnType<DuelRound['tick']>): void {
-    if (!ev || !this.round) return;
+    if (!ev) return;
     const r = this.round;
     switch (ev.type) {
-      case 'armed': this.ctx.banner('Listos…', 'No levantes el celu hasta el ¡ya!'); break;
-      case 'go': this.ctx.sound('go'); this.ctx.banner('¡YA!', '', 700); break;
+      case 'beat': this.ctx.beat(ev.n); break;
+      case 'go': this.ctx.beat(0); break;
       case 'foul': this.ctx.sound('empty'); this.finish('Falta', ev.why); break;
       case 'timeout': this.finish('Se acabó el tiempo', 'No acertaste en 5 segundos'); break;
-      case 'hit': this.ctx.sound('hit'); this.finish(`${ev.react} ms`, r.draw != null ? `Desenfundaste en ${r.draw} ms` : 'Tiempo hasta el acierto'); break;
+      case 'hit': this.ctx.sound('hit'); this.myShot = true; this.finish(`${ev.react} ms`, r.draw != null ? `Desenfundaste en ${r.draw} ms` : 'Tiempo hasta el acierto'); break;
     }
   }
   private finish(big: string, sub: string): void {
     this.ctx.banner(big, sub);
-    this.over = true; this.round = null;
+    this.over = true;
     this.ctx.refresh();
   }
 }

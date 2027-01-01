@@ -1,24 +1,28 @@
 import { isTable, type DamageTable } from '../core/damage';
 import { $ } from './dom';
 
-/** Settings kept on this phone: low power and damage table. */
+/** Settings kept on this phone: low power, damage table and hit zones. */
 export class Settings {
   eco = false;
   table: DamageTable = 'a';
+  /** draw the hit zones while playing (debug) */
+  zones = false;
   constructor() {
     try {
       this.eco = localStorage.getItem('dl-eco') === '1';
+      this.zones = localStorage.getItem('dl-zones') === '1';
       const t = localStorage.getItem('dl-dp');
       if (isTable(t)) this.table = t;
     } catch { /* private mode */ }
   }
   save(): void {
-    try { localStorage.setItem('dl-eco', this.eco ? '1' : '0'); localStorage.setItem('dl-dp', this.table); } catch { /* ignore */ }
+    try { localStorage.setItem('dl-eco', this.eco ? '1' : '0'); localStorage.setItem('dl-dp', this.table); localStorage.setItem('dl-zones', this.zones ? '1' : '0'); } catch { /* ignore */ }
   }
 }
 
 export interface PanelHooks {
   onEco(eco: boolean): void;
+  onZones(on: boolean): void;
   onTable(t: DamageTable): void;
   /** Table in force and whether this player may change it (guests follow the host). */
   current(): { table: DamageTable; locked: boolean };
@@ -26,10 +30,10 @@ export interface PanelHooks {
 
 /** The gear menu. */
 export function wireSettingsPanel(s: Settings, hooks: PanelHooks): { refresh(): void; close(): void } {
-  const panel = $('cfg'), button = $('bCfg'), eco = $<HTMLInputElement>('eco');
+  const panel = $('cfg'), button = $('bCfg'), eco = $<HTMLInputElement>('eco'), zones = $<HTMLInputElement>('zones');
   const radios = [...document.querySelectorAll<HTMLInputElement>('input[name=dp]')];
   const refresh = () => {
-    eco.checked = s.eco;
+    eco.checked = s.eco; zones.checked = s.zones;
     const { table, locked } = hooks.current();
     for (const r of radios) { r.checked = r.value === table; r.disabled = locked; }
   };
@@ -43,6 +47,7 @@ export function wireSettingsPanel(s: Settings, hooks: PanelHooks): { refresh(): 
   panel.addEventListener('pointerdown', e => e.stopPropagation());
   $('cfgClose').addEventListener('click', () => open(false));
   eco.addEventListener('change', () => { s.eco = eco.checked; s.save(); hooks.onEco(s.eco); });
+  zones.addEventListener('change', () => { s.zones = zones.checked; s.save(); hooks.onZones(s.zones); });
   for (const r of radios) r.addEventListener('change', () => {
     if (!r.checked || !isTable(r.value)) return;
     s.table = r.value; s.save(); hooks.onTable(s.table);

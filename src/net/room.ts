@@ -9,6 +9,7 @@ export interface PlayerState {
   dq: number;                // damage dealt to the opponent this game, in quarters
   lq: number | null;         // my lives left, in quarters
   dp: DamageTable | null;    // host's damage table
+  rdy: string | null;        // id of the duel I'm ready for (phone pointing at the floor)
   duel: { id: string; go: number; sent: number } | null; // host's duel schedule, in host time
   res: { id: string; r: number; dr: number | null } | null; // my duel result
 }

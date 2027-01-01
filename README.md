@@ -18,7 +18,7 @@ src/
     zones.ts           esqueleto de MediaPipe → zonas: cabeza, pecho, torso, brazos, piernas
     damage.ts          tablas de daño (crítico / escalonado) y vidas en cuartos
     review.ts          revisión de disparos: 2 cuadros antes y 2 después
-    duel.ts            reglas del duelo: apuntar al piso, esperar, ¡ya!, resultado
+    duel.ts            reglas del duelo: esperar a los dos apuntando al piso, 3-2-1-¡ya!, resultado
     clock.ts           sincronización de reloj por ping/pong (estilo NTP)
     tilt.ts            "¿está apuntando al piso?" con histéresis
     weapon.ts          balas y recarga
