@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Skins del arma: cinco para elegir en el menú (Plasma, Hielo, Faraón, Ácido y Neón). El menú muestra el arma elegida y dispara una prueba al cambiarla.
 - El juego ya no corta la música que esté sonando en el iPhone: se mezcla con ella y respeta la llave de silencio.
 - Botón para silenciar el juego, en el menú y durante la partida. Queda guardado.
 - Corregido: la sala se cortaba al acumular más de 5 cambios en 30 segundos (por ejemplo, varios aciertos seguidos en Vidas) y el rival desaparecía. Si el canal se cierra, ahora se vuelve a conectar solo.

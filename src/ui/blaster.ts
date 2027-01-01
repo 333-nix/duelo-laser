@@ -1,14 +1,10 @@
-import { buildBlaster, type Blaster, type Face, type Material } from '../core/blaster';
+import { buildBlaster, type Blaster, type Face } from '../core/blaster';
 import type { Pt } from '../core/geometry';
-
-type RGB = readonly [number, number, number];
-const COLOR: Record<Material, RGB> = { hull: [92, 74, 150], plate: [58, 44, 104], metal: [120, 124, 158], claw: [142, 132, 186], groove: [30, 20, 58] };
-const PLASMA: RGB = [62, 230, 181], EMPTY: RGB = [255, 90, 78];
-const rgba = (c: RGB, a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+import { ALERT, rgba, SKINS, type RGB, type Skin } from '../core/skins';
 
 /**
  * Paints the first-person blaster on its own canvas (the bottom right quarter of
- * the screen). It only repaints when the screen size or the ammo changes; the
+ * the screen). It only repaints when the screen size, the ammo or the skin changes; the
  * recoil is a CSS transform.
  */
 export class BlasterView {
@@ -16,6 +12,8 @@ export class BlasterView {
   private model: Blaster | null = null;
   private w = 0; private h = 0;
   private ammo = -1;
+  skin: Skin = SKINS[0];
+  private painted: Skin | null = null;
   constructor(private canvas: HTMLCanvasElement) { this.g = canvas.getContext('2d')!; }
 
   /** Where the beam leaves the gun, in pixels from the screen center. */
@@ -23,7 +21,7 @@ export class BlasterView {
 
   render(ammo: number): void {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
-    if (!w || !h || (w === this.w && h === this.h && ammo === this.ammo)) return;
+    if (!w || !h || (w === this.w && h === this.h && ammo === this.ammo && this.skin === this.painted)) return;
     if (w !== this.w || h !== this.h || !this.model) {
       const dpr = Math.min(2, devicePixelRatio || 1);
       this.w = w; this.h = h;
@@ -35,7 +33,7 @@ export class BlasterView {
       this.canvas.style.setProperty('--kx', `${((m.x / d) * 16).toFixed(1)}px`);
       this.canvas.style.setProperty('--ky', `${((m.y / d) * 16).toFixed(1)}px`);
     }
-    this.ammo = ammo;
+    this.ammo = ammo; this.painted = this.skin;
     this.paint(this.model, ammo);
   }
 
@@ -45,7 +43,7 @@ export class BlasterView {
   }
 
   private paint(b: Blaster, ammo: number): void {
-    const g = this.g, energy = ammo > 0 ? PLASMA : EMPTY;
+    const g = this.g, energy = ammo > 0 ? this.skin.energy : ALERT;
     g.clearRect(0, 0, this.w, this.h);
     g.lineJoin = 'round';
     this.faces(b.back, ammo > 0);
@@ -60,10 +58,10 @@ export class BlasterView {
     this.g.closePath();
   }
   private faces(list: readonly Face[], charged: boolean): void {
-    const g = this.g;
+    const g = this.g, { materials, energy } = this.skin;
     for (const f of list) {
-      const c = COLOR[f.mat], shine = Math.max(0, f.light - .7) * 1.6, glow = charged ? f.glow : 0;
-      const mix = (i: number) => Math.min(255, Math.round(c[i] * Math.min(1, f.light * 1.25) + 255 * shine * .6 + PLASMA[i] * glow * .7));
+      const c = materials[f.mat], shine = Math.max(0, f.light - .7) * 1.6, glow = charged ? f.glow : 0;
+      const mix = (i: number) => Math.min(255, Math.round(c[i] * Math.min(1, f.light * 1.25) + 255 * shine * .6 + energy[i] * glow * .7));
       this.path(f.pts);
       g.fillStyle = g.strokeStyle = `rgb(${mix(0)},${mix(1)},${mix(2)})`;
       g.lineWidth = .8; // hides the seams between faces

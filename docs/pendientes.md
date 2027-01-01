@@ -7,7 +7,7 @@
 - [ ] Tests de punta a punta con navegador (por ejemplo Playwright con cámara falsa y `?red=local`).
 - [x] Entrada del invitado con un solo toque, por link o QR, y tutorial opcional.
 - [ ] Limitar los intentos de `join_room` por sesión: hoy se pueden probar códigos al azar sin tope.
-- [ ] Elegir la skin del arma en el menú antes de entrar (el modelo está en `src/core/blaster.ts` y los colores en `src/ui/blaster.ts`).
+- [x] Elegir la skin del arma en el menú antes de entrar.
 - [ ] Más adelante: identificar jugadores para salas de 3+, ranking con login de Google.
 
 ## Cambio de dirección (antes de repartir el juego)

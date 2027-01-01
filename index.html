@@ -30,25 +30,13 @@
         <h1>Duelo láser</h1>
         <p>Apuntá con la cámara, tocá la pantalla para disparar y apuntá al piso para recargar.</p>
       </div>
-      <svg viewBox="0 0 400 230" aria-hidden="true">
-        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20 200 L380 200" stroke="#ffffff55" stroke-width="3" stroke-dasharray="6 10"/>
-          <circle cx="300" cy="78" r="26" fill="#fff7ef"/>
-          <rect x="276" y="106" width="48" height="74" rx="20" fill="#fff7ef"/>
-          <path d="M282 180 l-8 20 M318 180 l8 20" stroke="#fff7ef" stroke-width="12"/>
-          <circle cx="300" cy="138" r="10" fill="#22104a"/>
-          <circle cx="300" cy="138" r="18" stroke="#22104a" stroke-width="4"/>
-          <path d="M140 132 L282 138" stroke="#3ee6b5" stroke-width="6"/>
-          <path d="M140 132 L282 138" stroke="#fff" stroke-width="2"/>
-          <g transform="translate(40 96) rotate(-4)">
-            <rect x="0" y="20" width="110" height="38" rx="14" fill="#22104a"/>
-            <rect x="92" y="28" width="22" height="20" rx="6" fill="#3ee6b5"/>
-            <rect x="20" y="52" width="30" height="56" rx="10" fill="#22104a"/>
-            <rect x="14" y="8" width="56" height="16" rx="8" fill="#ffd84d"/>
-            <circle cx="40" cy="39" r="7" fill="#ffd84d"/>
-          </g>
-        </g>
-      </svg>
+      <div id="gunCase" aria-hidden="true">
+        <svg class="target" viewBox="0 0 80 130"><g fill="#fff7ef"><circle cx="40" cy="20" r="16"/><rect x="24" y="39" width="32" height="48" rx="13"/><path d="M33 84l-5 34M47 84l5 34" stroke="#fff7ef" stroke-width="9" stroke-linecap="round"/></g><g fill="none" stroke="#22104a" stroke-width="3.5" stroke-linecap="round"><circle cx="40" cy="62" r="9"/><path d="M40 47v7M40 70v7M25 62h7M48 62h7"/></g></svg>
+        <svg class="shot"><path id="gunBeam"/></svg>
+        <canvas id="gunPreview"></canvas>
+        <div class="tag">Tu arma<strong id="skinName"></strong></div>
+      </div>
+      <fieldset id="skins" aria-label="Tu arma"></fieldset>
     </div>
 
     <div class="col">

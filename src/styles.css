@@ -17,7 +17,23 @@ input{min-height:48px;font-size:16px;border-radius:14px;border:2px solid #5a3fa0
 .poster{background:var(--coral);border-radius:22px;padding:18px;position:relative;overflow:hidden;min-height:220px;display:flex;flex-direction:column;justify-content:space-between}
 .poster h1{font-size:clamp(36px,7vw,52px);color:#fff}
 .poster p{margin:6px 0 0;color:#ffe9e4;max-width:30ch}
-.poster>svg{width:100%;height:auto;max-height:46vh}
+.poster{gap:12px}
+/* the crosshair of the showcase is at 27% 34%: the preview canvas starts there and the target stands on it */
+#gunCase{position:relative;flex:1 1 auto;min-height:190px;border-radius:16px;background:radial-gradient(circle at 27% 34%,#5a3fa0,#22104a 75%);overflow:hidden}
+#gunPreview{position:absolute;left:27%;top:34%;width:73%;height:66%;transition:transform .12s ease-out}
+#gunPreview.kick{transform:translate(var(--kx,8px),var(--ky,10px));transition:none}
+#gunCase .target{position:absolute;left:27%;top:34%;height:52%;transform:translate(-50%,-47.7%)}
+#gunCase .shot{position:absolute;inset:0;width:100%;height:100%}
+#gunCase .tag{position:absolute;left:12px;bottom:10px;font-size:13px;line-height:1.2;color:var(--soft)}
+#gunCase .tag strong{display:block;font-size:18px;color:var(--ink)}
+#gunBeam{stroke-width:6;stroke-linecap:round;opacity:0}
+#gunBeam.on{opacity:1}
+#skins{border:0;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+#skins label{cursor:pointer;position:relative}
+#skins input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+#skins span{display:block;width:44px;height:44px;border-radius:50%;border:3px solid #22104a}
+#skins input:checked+span{border-color:#fff;box-shadow:0 0 0 3px #22104a}
+#skins input:focus-visible+span{outline:3px solid var(--sun);outline-offset:4px}
 .col{display:grid;gap:12px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .row>*{flex:1 1 140px}
@@ -27,7 +43,7 @@ input{min-height:48px;font-size:16px;border-radius:14px;border:2px solid #5a3fa0
 .warn{color:var(--sun);font-size:14px}
 claude-share{display:inline-flex}
 .card button:not(.go):not(.alt){background:#45288a}
-@media(max-height:500px){.screen#menu .poster>svg{display:none}.poster{min-height:0}.poster h1{font-size:36px}.wrap{gap:12px;align-items:start}.card{padding:10px;gap:8px}.col{gap:8px}button,input{min-height:44px}}
+@media(max-height:500px){.poster{min-height:0;gap:8px;padding:12px 16px}.poster p{margin-top:2px;max-width:none;line-height:1.35}#gunCase{min-height:124px}.poster h1{font-size:36px}.wrap{gap:12px;align-items:start}.card{padding:10px;gap:8px}.col{gap:8px}button,input{min-height:44px}}
 /* invitation and lobby */
 button:disabled{opacity:.6;cursor:default}
 .link{background:none;color:var(--soft);font-weight:500;text-decoration:underline;text-underline-offset:3px}

@@ -1,6 +1,7 @@
 import { DETECT_EVERY_MS, MAX_QUARTERS } from '../config';
 import { damageOf } from '../core/damage';
 import { ShotReview } from '../core/review';
+import { skinOf } from '../core/skins';
 import { Weapon } from '../core/weapon';
 import { LESSON_STEPS } from '../core/tutorial';
 import { bestZone, bodyOf, type Body, type Zone } from '../core/zones';
@@ -83,7 +84,7 @@ export class Game {
     requestAnimationFrame(this.loop);
   }
 
-  applySettings(): void { this.overlay.showZones = this.settings.zones; setMuted(this.settings.mute); }
+  applySettings(): void { this.overlay.showZones = this.settings.zones; setMuted(this.settings.mute); this.overlay.blaster.skin = skinOf(this.settings.skin); }
 
   get playing(): boolean { return !!this.mode; }
 
