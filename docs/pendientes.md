@@ -5,7 +5,9 @@
 - [ ] Ajustar umbrales de inclinación (`src/core/tilt.ts`) y tamaños de zonas (`src/core/zones.ts`) con lo que se vea jugando.
 - [ ] Ver si el detector de esqueleto anda bien a distancia (es más exigente que el de cajas que había antes).
 - [ ] Tests de punta a punta con navegador (por ejemplo Playwright con cámara falsa y `?red=local`).
-- [ ] Entrada del invitado: hoy no es intuitiva. Hay tres propuestas (un solo toque, QR, paso a paso); falta que el dueño elija.
+- [x] Entrada del invitado con un solo toque, por link o QR, y tutorial opcional.
+- [ ] Que el que pierde también vea el cuadro que definió: falta decidir si se manda la foto al otro celu (costo casi nulo; el tema es la privacidad).
+- [ ] Limitar los intentos de `join_room` por sesión: hoy se pueden probar códigos al azar sin tope.
 - [ ] Elegir la skin del arma en el menú antes de entrar (el modelo está en `src/core/blaster.ts` y los colores en `src/ui/blaster.ts`).
 - [ ] Más adelante: identificar jugadores para salas de 3+, ranking con login de Google.
 
@@ -22,6 +24,6 @@ El repo pasó de la cuenta personal a la organización `333-nix` el 30/12/2026. 
 
 ## Escalabilidad (backlog)
 
-- [ ] Cortar los pings del reloj una vez sincronizado (por ejemplo, 5 muestras buenas y después uno cada 10 s). Hoy van cada 0,8 s toda la partida y son la mayor parte de los mensajes de tiempo real: recortarlos multiplicaría las partidas por mes que entran en el plan gratis de Supabase. Ver `docs/limites.md`.
+- [x] Cortar los pings del reloj una vez sincronizado: 8 muestras seguidas y después uno cada ~10 s.
 - [ ] Mantener el proyecto de Supabase activo (se pausa tras 1 semana sin uso) o avisar en la app cuando la sala no conecta por eso.
 - [ ] Opcional: apagar el proveedor Email en Supabase (no se usa).

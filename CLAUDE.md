@@ -17,10 +17,13 @@ Versión actual: 1.0.0-alpha, entorno QA. Al cambiar de versión, actualizar `pa
 ### Cómo se conecta
 
 - **Disparo:** `main.ts` → `Game.fire()` → `mode.trigger()` (¿puede disparar?) → gasta bala → detecta en ese cuadro → `bestZone()`. Si acierta, `mode.hit()`; si falla, `ShotReview` mira los cuadros vecinos y puede confirmar después. Una revisión que termina cuando ya cambió el modo se descarta.
-- **Sala:** `RoomProvider` crea o une y devuelve un `Room`; `RoomSession` lo envuelve. El estado (`PlayerState` en `src/net/room.ts`) viaja por presence; broadcast lleva solo los ping/pong del reloj.
+- **Sala:** `RoomProvider` crea o une y devuelve un `Room`; `RoomSession` lo envuelve. Presence dice solo quién está (nombre y si es host). El estado (`PlayerState` en `src/net/room.ts`) viaja entero y numerado por broadcast, igual que los ping/pong del reloj; `Roster` junta las dos cosas.
+- **No volver a mandar estado por presence:** el plan gratis permite 5 `track()` cada 30 s por celu y 10 campos por objeto; al pasarse, Supabase cierra el canal y el rival desaparece. Pasó en la primera versión.
+- **Entrada del invitado:** el link o QR (`src/core/invite.ts`) abre la pantalla `#invite`, con un solo botón. `Game.prepare()` pide los permisos dentro del toque y recién después se conecta. El invitado nunca ve la sala (`#lobby`), que es solo del host.
+- **Tutorial:** si el host lo activa (`teach`), el invitado pasa una vez por `TutorialMode`; su paso viaja en `tut`.
 - **Partida:** el host arranca con `Game.hostStart()` y publica un id de partida (`g`); el invitado lo ve en `Game.followHost()` y crea el mismo modo. Lo que venga con otro id se ignora.
 - **Tiempo:** todo usa `performance.now()`, también el "¡ya!" del host. No mezclar con `Date.now()`: son relojes distintos.
-- **Cuadro que definió:** los modos con `replays` guardan en memoria el cuadro de cada disparo (`src/platform/frames.ts`) y al terminar lo muestra `src/ui/replay.ts`. No se guarda ni se manda por la red.
+- **Cuadro que definió:** los modos que devuelven `replays` guardan en memoria el cuadro de cada disparo (`src/platform/frames.ts`) y al terminar lo muestra `src/ui/replay.ts`. No se guarda ni se manda por la red.
 - **Daño:** en cuartos de vida, siempre enteros (`QUARTERS_PER_LIFE`).
 
 ## Reglas de trabajo

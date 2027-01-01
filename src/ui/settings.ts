@@ -7,16 +7,19 @@ export class Settings {
   table: DamageTable = 'a';
   /** draw the hit zones while playing (debug) */
   zones = false;
+  /** guests of my rooms start with the tutorial */
+  teach = false;
   constructor() {
     try {
       this.eco = localStorage.getItem('dl-eco') === '1';
       this.zones = localStorage.getItem('dl-zones') === '1';
+      this.teach = localStorage.getItem('dl-teach') === '1';
       const t = localStorage.getItem('dl-dp');
       if (isTable(t)) this.table = t;
     } catch { /* private mode */ }
   }
   save(): void {
-    try { localStorage.setItem('dl-eco', this.eco ? '1' : '0'); localStorage.setItem('dl-dp', this.table); localStorage.setItem('dl-zones', this.zones ? '1' : '0'); } catch { /* ignore */ }
+    try { localStorage.setItem('dl-eco', this.eco ? '1' : '0'); localStorage.setItem('dl-dp', this.table); localStorage.setItem('dl-zones', this.zones ? '1' : '0'); localStorage.setItem('dl-teach', this.teach ? '1' : '0'); } catch { /* ignore */ }
   }
 }
 

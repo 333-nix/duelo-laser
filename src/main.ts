@@ -2,12 +2,14 @@ import './styles.css';
 import { registerSW } from 'virtual:pwa-register';
 import { Game } from './game/game';
 import { RoomSession } from './game/roomSession';
-import { ROOM_CODE } from './net/room';
+import { inviteUrl, parseInvite, ROOM_CODE } from './core/invite';
+import { LESSON_STEPS } from './core/tutorial';
 import { supabaseRooms } from './net/supabaseRoom';
 import { localRooms } from './net/localRoom';
 import { isInstalled } from './platform/device';
 import { banner } from './ui/banner';
 import { $, showScreen } from './ui/dom';
+import { showQr } from './ui/qr';
 import { Settings, wireSettingsPanel } from './ui/settings';
 import type { CameraError } from './platform/camera';
 import { APP } from './config';
@@ -40,16 +42,18 @@ const panel = wireSettingsPanel(settings, {
   current: () => ({ table: game.ctx.table(), locked: !!game.session && !game.session.host })
 });
 
-const menuMsg = (t: string) => { $('menuMsg').textContent = t; };
+/** Messages before the game: the menu, the invitation and the lobby each have a line for them. */
+const say = (t: string) => { for (const id of ['menuMsg', 'inviteMsg', 'arenaMsg']) $(id).textContent = t; };
 const cameraText: Record<CameraError, string> = {
   'not-found': 'No encontré una cámara en este dispositivo.',
   denied: 'No pude usar la cámara. Revisá el permiso de cámara para esta página y tocá de nuevo.'
 };
-const screenBack = () => showScreen(game.session ? 'lobby' : 'menu');
-async function play(kind: 'practice' | 'duelpractice' | 'arena'): Promise<void> {
-  menuMsg('');
-  const err = await game.enter(kind);
-  if (err) { screenBack(); menuMsg(cameraText[err]); $('arenaNote').textContent = cameraText[err]; return; }
+/** Where "Salir" leads: guests go back to their one-button screen, never to the lobby. */
+const screenBack = () => showScreen(!game.session ? 'menu' : game.session.host ? 'lobby' : 'invite');
+async function play(kind: 'practice' | 'duelpractice' | 'arena', camera?: Promise<CameraError | null>): Promise<void> {
+  say('');
+  const err = await game.enter(kind, camera);
+  if (err) { screenBack(); say(cameraText[err]); return; }
   if (kind === 'arena') game.session?.room.update({ mode: 'arena', g: null, rdy: null, duel: null, res: null });
   game.peersChanged();
 }
@@ -57,72 +61,103 @@ async function play(kind: 'practice' | 'duelpractice' | 'arena'): Promise<void> 
 // ---- menu
 $('bPractice').addEventListener('click', () => void play('practice'));
 $('bDuelPractice').addEventListener('click', () => void play('duelpractice'));
-$('bCreate').addEventListener('click', () => void joinRoom(null, true));
+$('bCreate').addEventListener('click', () => void openRoom(null));
 $('bJoin').addEventListener('click', () => {
   const c = $<HTMLInputElement>('code').value.trim().toLowerCase();
-  if (!ROOM_CODE.test(c)) { menuMsg('El código tiene 4 letras o números.'); return; }
-  void joinRoom(c, false);
+  if (!ROOM_CODE.test(c)) { say('El código tiene 4 letras o números.'); return; }
+  void enterAsGuest(c);
 });
 if (isInstalled()) $('installHint').hidden = true;
-const fromLink = new URLSearchParams(location.search).get('sala')?.toLowerCase();
-if (fromLink && ROOM_CODE.test(fromLink)) $<HTMLInputElement>('code').value = fromLink.toUpperCase();
+
+// ---- invitation (link or QR): one button from the link to the arena
+const invite = parseInvite(location.search);
+const challenge = (from: string) => { $('inviteTitle').textContent = from ? `${from} te desafía` : 'Te desafían a un duelo'; };
+if (invite) { challenge(invite.from); showScreen('invite'); }
+$('bAccept').addEventListener('click', () => void enterAsGuest(game.session?.code ?? invite?.code ?? ''));
+$('bInviteMenu').addEventListener('click', () => void leaveRoom());
+
+async function enterAsGuest(code: string): Promise<void> {
+  const camera = game.prepare(); // permissions only work inside the tap, so before connecting
+  const buttons = [$<HTMLButtonElement>('bAccept'), $<HTMLButtonElement>('bJoin')];
+  for (const b of buttons) b.disabled = true;
+  try {
+    if (!game.session && !(await openRoom(code))) { await camera; game.exit(); return; }
+    if (game.session?.opp()) challenge(game.session.oppName());
+    await play('arena', camera);
+  } finally { for (const b of buttons) b.disabled = false; }
+}
 
 // ---- room
-async function joinRoom(code: string | null, host: boolean): Promise<void> {
-  menuMsg('Conectando…');
+/** Creates a room (code = null) or joins one. Says what went wrong and returns false when it can't. */
+async function openRoom(code: string | null): Promise<boolean> {
+  say('Conectando…');
   const rooms = new URLSearchParams(location.search).get('red') === 'local' ? localRooms : supabaseRooms;
   let s: RoomSession;
   try {
     const room = code ? await rooms.join(code) : await rooms.create();
-    if (!room) { menuMsg('No encontré esa sala. Revisá el código o pedí uno nuevo.'); return; }
-    s = new RoomSession(room, host, () => { game.peersChanged(); renderLobby(); diag(); });
-    await s.join(nick(), settings.table);
+    if (!room) { say(invite ? 'Esa sala ya no existe. Pedí un link nuevo.' : 'No encontré esa sala. Revisá el código o pedí uno nuevo.'); return false; }
+    s = new RoomSession(room, !code, () => { game.peersChanged(); renderLobby(); diag(); });
+    await s.join(nick() || (code ? 'Invitado' : 'Jugador'), settings.table, settings.teach);
   } catch (e) {
     console.error(e);
-    menuMsg(/full/.test(String(e)) ? 'Esa sala está llena.' : 'No pude conectar con la sala. Revisá la conexión y probá de nuevo.');
-    return;
+    say(/full/.test(String(e)) ? 'Esa sala está llena.' : 'No pude conectar con la sala. Revisá la conexión y probá de nuevo.');
+    return false;
   }
   game.session = s; game.ctx.session = s;
-  menuMsg('');
-  $('lobbyCode').textContent = s.code.toUpperCase();
-  $('shareMsg').textContent = '';
-  showScreen('lobby');
-  renderLobby();
+  say('');
+  if (s.host) {
+    $('lobbyCode').textContent = s.code.toUpperCase();
+    $('shareMsg').textContent = '';
+    showQr($('qr'), roomLink(s));
+    showScreen('lobby');
+    renderLobby();
+  }
+  return true;
 }
-function renderLobby(): void {
-  const s = game.session;
-  if (!s) return;
-  const list = $('lobbyPeople');
-  const me = document.createElement('div');
-  me.textContent = `${nick() || 'Jugador'} (vos)${s.host ? ' · creó la sala' : ''}`;
-  const rows = [me, ...s.room.peers().map(p => {
-    const d = document.createElement('div');
-    d.textContent = (typeof p.state.n === 'string' && p.state.n ? p.state.n.slice(0, 16) : 'Jugador') + (p.state.host ? ' · creó la sala' : '') + (p.state.mode && p.state.mode !== 'lobby' ? ' · en la arena' : '');
-    return d;
-  })];
-  list.replaceChildren(...rows);
-  $('sync').textContent = s.host ? '' : s.clock.synced ? `Relojes sincronizados (ida y vuelta ${Math.round(s.clock.bestRtt)} ms)` : 'Sincronizando relojes…';
-}
-$('bArena').addEventListener('click', () => void play('arena'));
-$('bLeave').addEventListener('click', async () => {
+async function leaveRoom(): Promise<void> {
   const s = game.session;
   game.session = null; game.ctx.session = null;
-  await s?.leave().catch(() => undefined);
+  say('');
+  // drop the invitation from the address, so reloading opens the menu
+  const url = new URL(location.href);
+  for (const k of ['sala', 'de']) url.searchParams.delete(k);
+  history.replaceState(null, '', url);
   showScreen('menu');
-});
+  await s?.leave().catch(() => undefined);
+}
+const roomLink = (s: RoomSession) => inviteUrl(location.href, { code: s.code, from: nick() });
+
+const teach = $<HTMLInputElement>('teach');
+teach.checked = settings.teach;
+teach.addEventListener('change', () => { settings.teach = teach.checked; settings.save(); game.session?.room.update({ teach: teach.checked }); });
+
+function renderLobby(): void {
+  const s = game.session;
+  if (!s?.host) return;
+  const rows = s.room.peers().map(({ state }) => {
+    const d = document.createElement('div'), name = typeof state.n === 'string' && state.n ? state.n.slice(0, 16) : 'Jugador';
+    d.textContent = name + (state.tut ? ` · aprendiendo, paso ${state.tut} de ${LESSON_STEPS}` : state.mode && state.mode !== 'lobby' ? ' · en la arena' : ' · entrando');
+    return d;
+  });
+  const opp = s.opp()?.state;
+  $('lobbyPeople').replaceChildren(...(rows.length ? rows : ['Todavía no entró nadie.']));
+  $('arenaNote').textContent = !opp ? 'Podés entrar ahora y esperar adentro.' : `¡${s.oppName()} ya está! Entrá y elegí Vidas o Duelo.`;
+}
+$('bArena').addEventListener('click', () => void play('arena'));
+$('bLeave').addEventListener('click', () => void leaveRoom());
 $('bShareRoom').addEventListener('click', () => {
   const s = game.session;
   if (!s) return;
-  const url = new URL(location.href);
-  url.search = `?sala=${s.code}`;
-  const data = { title: 'Duelo láser', text: `Sumate a mi sala de Duelo láser: ${s.code.toUpperCase()}`, url: url.href };
+  const url = roomLink(s), who = nick();
+  const data = { title: 'Duelo láser', text: `${who ? `${who} te desafía` : 'Te desafío'} a un duelo láser. Tocá para entrar:`, url };
   if (navigator.share) void navigator.share(data).catch(() => undefined);
-  else void navigator.clipboard?.writeText(url.href).then(() => { $('shareMsg').textContent = 'Link copiado.'; }).catch(() => { $('shareMsg').textContent = url.href; });
+  else void navigator.clipboard?.writeText(url).then(() => { $('shareMsg').textContent = 'Link copiado.'; }).catch(() => { $('shareMsg').textContent = url; });
 });
 
 // ---- game controls
 $('fire').addEventListener('pointerdown', e => { e.preventDefault(); game.fire(); });
 $('bReload').addEventListener('click', () => game.reload());
+$('bSkip').addEventListener('click', () => game.endTutorial());
 $('bAgain').addEventListener('click', () => game.again());
 $('bPvp').addEventListener('click', () => game.hostStart('pvp'));
 $('bDuel').addEventListener('click', () => game.hostStart('duel'));

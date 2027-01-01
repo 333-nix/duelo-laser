@@ -10,12 +10,16 @@ export class RoomSession {
   readonly clock = new ClockSync();
   private pingN = 0;
   private lastPong = 0;
+  private idle = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
   constructor(readonly room: Room, readonly host: boolean, private onChange: () => void) {}
 
   get code(): string { return this.room.code; }
 
-  async join(nick: string, table: DamageTable): Promise<void> {
+  /** this player already went through the tutorial in this room */
+  taught = false;
+
+  async join(nick: string, table: DamageTable, teach: boolean): Promise<void> {
     this.room.onPeers(() => this.onChange());
     this.room.on('ping', d => {
       if (this.host && typeof d.n === 'number' && typeof d.t === 'number' && typeof d.from === 'string')
@@ -28,9 +32,13 @@ export class RoomSession {
       this.clock.sample(d.t, d.h, performance.now());
       this.onChange();
     });
-    const initial: PlayerState = { n: nick.slice(0, 16) || 'Jugador', host: this.host, mode: 'lobby', g: null, dq: 0, lq: null, dp: this.host ? table : null, rdy: null, duel: null, res: null };
+    const initial: PlayerState = { n: nick.slice(0, 16) || 'Jugador', host: this.host, mode: 'lobby', g: null, dq: 0, lq: null, dp: this.host ? table : null, teach: this.host && teach, tut: null, rdy: null, duel: null, res: null };
     await this.room.join(initial);
-    if (!this.host) this.timer = setInterval(() => { if (this.opp()) this.room.send('ping', { n: ++this.pingN, t: performance.now(), from: this.room.me }); }, 800);
+    if (!this.host) this.timer = setInterval(() => {
+      // often until the clock settles, then every ~10 s: each ping costs 4 messages of the plan's quota
+      if (!this.opp() || (this.clock.settled && ++this.idle % 12)) return;
+      this.room.send('ping', { n: ++this.pingN, t: performance.now(), from: this.room.me });
+    }, 800);
   }
   async leave(): Promise<void> {
     if (this.timer) clearInterval(this.timer);

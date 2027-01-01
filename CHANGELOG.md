@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- Corregido: la sala se cortaba al acumular más de 5 cambios en 30 segundos (por ejemplo, varios aciertos seguidos en Vidas) y el rival desaparecía. Si el canal se cierra, ahora se vuelve a conectar solo.
+- Entrar a una sala es un solo toque: el link y el QR nuevos abren una invitación con un único botón.
+- Tutorial opcional para quien entra, que activa el que crea la sala.
+- Dibujo animado de cómo apuntar al piso, en el duelo y en el tutorial.
 - Duelo: cuando los dos apuntan al piso arranca la cuenta 3, 2, 1, ¡ya!, con número gigante, destello, sonido y vibración (en Android). Reemplaza al ¡ya! en un momento al azar.
 - En iPhone el juego suena aunque el celu esté en silencio.
 - Las zonas de impacto ya no se ven mientras se juega. Al terminar, el que definió ve el cuadro de ese disparo. Interruptor "Ver zonas de impacto" en Configuración para depurar.

@@ -3,7 +3,7 @@ export const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
   if (!el) throw new Error(`#${id} missing`);
   return el as T;
 };
-export type ScreenId = 'menu' | 'lobby' | 'game';
+export type ScreenId = 'menu' | 'invite' | 'lobby' | 'game';
 export function showScreen(id: ScreenId): void {
   for (const s of document.querySelectorAll<HTMLElement>('.screen')) s.classList.toggle('on', s.id === id);
 }

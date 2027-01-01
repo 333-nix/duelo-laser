@@ -4,7 +4,7 @@ Láser tag con la cámara del celu. Apuntás a otra persona, tocás la pantalla 
 
 - **Práctica:** tiro libre, con daño según la zona del cuerpo.
 - **Duelo de práctica:** mide cuánto tardás en desenfundar y acertar.
-- **Sala:** dos celus con un código de 4 letras. Modo **Vidas** (5 vidas, daño por zona) o **Duelo** (gana el primero que acierta después del "¡ya!").
+- **Sala:** uno la crea y el otro entra escaneando un QR, con un link o con un código de 4 letras, y con un solo toque. Modo **Vidas** (5 vidas, daño por zona) o **Duelo** (gana el primero que acierta después del "¡ya!").
 
 Se instala como app: en iPhone, Compartir → Agregar a inicio; en Android, el menú de Chrome → Instalar app. Instalada se abre a pantalla completa y en horizontal.
 
@@ -22,16 +22,19 @@ src/
     clock.ts           sincronización de reloj por ping/pong (estilo NTP)
     tilt.ts            "¿está apuntando al piso?" con histéresis
     weapon.ts          balas y recarga
+    invite.ts          link de invitación
+    tutorial.ts        pasos del tutorial
   platform/            acceso al dispositivo
     camera.ts  motion.ts  detector.ts (MediaPipe pose)  sfx.ts  device.ts
   net/                 salas
     room.ts            interfaz Room + estado que comparte cada jugador
-    supabaseRoom.ts    Supabase Realtime (presence + broadcast)
+    roster.ts          quién está y el último estado de cada uno
+    supabaseRoom.ts    Supabase Realtime (presence: quién está; broadcast: el estado)
     localRoom.ts       BroadcastChannel, para probar con dos pestañas (?red=local)
   game/
     game.ts            loop, juez del disparo, cambio de modo
     roomSession.ts     rival, reloj del host, reglas del host
-    modes/             practice, localDuel, pvp, roomDuel (una clase por modo)
+    modes/             practice, tutorial, localDuel, pvp, roomDuel (una clase por modo)
   ui/                  dom, banner, hud, overlay (canvas), settings (engranaje)
   main.ts              arma todo y conecta los botones
 tests/                 vitest sobre core/
@@ -40,7 +43,7 @@ tests/                 vitest sobre core/
 Decisiones:
 
 - **Cada celu juzga sus propios disparos** y publica el resultado. En el duelo cada uno mide su reacción desde su propio "¡ya!" y solo manda el número, así que la demora de la red no decide quién gana.
-- **Estado absoluto en presence:** cada jugador publica el daño total que hizo y sus vidas; si un mensaje se pierde, el siguiente lo corrige.
+- **Estado absoluto por broadcast:** cada jugador publica el daño total que hizo y sus vidas; si un mensaje se pierde, el siguiente lo corrige (se repite cada 3 segundos).
 - **El host manda:** elige el modo, la tabla de daño y la hora del "¡ya!". Los invitados sincronizan el reloj con él.
 - **2 jugadores por sala.** La red ya acepta más, pero con 3 o más el detector no sabe a quién le diste: haría falta identificar a cada jugador (color o marca).
 - **Casi nada persistente:** solo se guarda qué códigos de sala existen y quién entró, y se borran al día.

@@ -4,7 +4,7 @@ import type { DamageTable } from '../../core/damage';
 import type { Weapon } from '../../core/weapon';
 import type { RoomSession } from '../roomSession';
 
-export type ModeKind = 'practice' | 'duelpractice' | 'arena' | 'pvp' | 'duel';
+export type ModeKind = 'practice' | 'duelpractice' | 'arena' | 'tutorial' | 'pvp' | 'duel';
 
 /** What a mode may use from the game. Keeps modes free of DOM and devices. */
 export interface ModeContext {
@@ -14,6 +14,13 @@ export interface ModeContext {
   hurt(): void;
   /** duel countdown: 3, 2, 1, and 0 for "¡ya!" (sound, vibration, flash and text) */
   beat(n: number): void;
+  /** the crosshair is on someone */
+  onTarget(): boolean;
+  lesson(v: { step: number; title: string; sub: string }): void;
+  /** show how to point at the floor */
+  floorArt(on: boolean): void;
+  /** back to the warm-up */
+  endTutorial(): void;
   weapon: Weapon;
   /** null when the phone has no motion sensor */
   holstered(): boolean | null;
