@@ -1,7 +1,7 @@
 import { isTable, type DamageTable } from '../core/damage';
 import { $ } from './dom';
 
-/** Settings kept on this phone: low power, damage table and hit zones. */
+/** Settings kept on this phone. */
 export class Settings {
   eco = false;
   table: DamageTable = 'a';
@@ -9,17 +9,19 @@ export class Settings {
   zones = false;
   /** guests of my rooms start with the tutorial */
   teach = false;
+  mute = false;
   constructor() {
     try {
       this.eco = localStorage.getItem('dl-eco') === '1';
       this.zones = localStorage.getItem('dl-zones') === '1';
       this.teach = localStorage.getItem('dl-teach') === '1';
+      this.mute = localStorage.getItem('dl-mute') === '1';
       const t = localStorage.getItem('dl-dp');
       if (isTable(t)) this.table = t;
     } catch { /* private mode */ }
   }
   save(): void {
-    try { localStorage.setItem('dl-eco', this.eco ? '1' : '0'); localStorage.setItem('dl-dp', this.table); localStorage.setItem('dl-zones', this.zones ? '1' : '0'); localStorage.setItem('dl-teach', this.teach ? '1' : '0'); } catch { /* ignore */ }
+    try { localStorage.setItem('dl-eco', this.eco ? '1' : '0'); localStorage.setItem('dl-dp', this.table); localStorage.setItem('dl-zones', this.zones ? '1' : '0'); localStorage.setItem('dl-teach', this.teach ? '1' : '0'); localStorage.setItem('dl-mute', this.mute ? '1' : '0'); } catch { /* ignore */ }
   }
 }
 
@@ -57,4 +59,12 @@ export function wireSettingsPanel(s: Settings, hooks: PanelHooks): { refresh(): 
   });
   refresh();
   return { refresh, close: () => open(false) };
+}
+
+/** The speaker buttons (menu and game): all show and change the same setting. */
+export function wireMute(s: Settings, onChange: () => void): void {
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.mute')];
+  const paint = () => { for (const b of buttons) { b.setAttribute('aria-pressed', String(s.mute)); b.setAttribute('aria-label', s.mute ? 'Activar sonido' : 'Silenciar'); } };
+  for (const b of buttons) b.addEventListener('click', () => { s.mute = !s.mute; s.save(); paint(); onChange(); });
+  paint();
 }

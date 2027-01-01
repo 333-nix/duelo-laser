@@ -7,10 +7,11 @@ import { LESSON_STEPS } from './core/tutorial';
 import { supabaseRooms } from './net/supabaseRoom';
 import { localRooms } from './net/localRoom';
 import { isInstalled } from './platform/device';
+import { sfx, unlockAudio } from './platform/sfx';
 import { banner } from './ui/banner';
 import { $, showScreen } from './ui/dom';
 import { showQr } from './ui/qr';
-import { Settings, wireSettingsPanel } from './ui/settings';
+import { Settings, wireMute, wireSettingsPanel } from './ui/settings';
 import type { CameraError } from './platform/camera';
 import { APP } from './config';
 
@@ -40,6 +41,11 @@ const panel = wireSettingsPanel(settings, {
   onZones: () => game.applySettings(),
   onTable: t => game.session?.host && game.session.room.update({ dp: t }),
   current: () => ({ table: game.ctx.table(), locked: !!game.session && !game.session.host })
+});
+
+wireMute(settings, () => {
+  game.applySettings();
+  if (!settings.mute) { unlockAudio(); sfx.reload(); } // still inside the tap; the sound confirms it's back
 });
 
 /** Messages before the game: the menu, the invitation and the lobby each have a line for them. */
