@@ -15,8 +15,10 @@ export class LocalDuelMode extends BaseMode {
   }
   tick(t: number): void {
     const down = this.ctx.holstered();
+    if (this.round.phase === 'wait') this.ctx.floorArt(down === false);
     if (this.round.phase === 'wait' && (down ?? t - this.waitingSince > 2000)) {
       this.round.schedule(countdownFrom(t));
+      this.ctx.floorArt(false);
       this.ctx.banner('Listo', 'No levantes el celu hasta el ¡ya!');
     }
     this.apply(this.round.tick(t, down));

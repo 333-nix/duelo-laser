@@ -9,6 +9,8 @@ export interface PlayerState {
   dq: number;                // damage dealt to the opponent this game, in quarters
   lq: number | null;         // my lives left, in quarters
   dp: DamageTable | null;    // host's damage table
+  teach: boolean;            // host wants guests to go through the tutorial
+  tut: number | null;        // tutorial step I'm on
   rdy: string | null;        // id of the duel I'm ready for (phone pointing at the floor)
   duel: { id: string; go: number; sent: number } | null; // host's duel schedule, in host time
   res: { id: string; r: number; dr: number | null } | null; // my duel result
@@ -36,7 +38,6 @@ export interface RoomProvider {
   join(code: string): Promise<Room | null>;
 }
 
-export const ROOM_CODE = /^[a-z0-9]{4}$/;
 export function randomCode(): string {
   const a = 'abcdefghjkmnpqrstuvwxyz23456789';
   return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join('');

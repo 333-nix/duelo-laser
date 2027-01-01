@@ -2,6 +2,7 @@ import { DETECT_EVERY_MS, MAX_QUARTERS } from '../config';
 import { damageOf } from '../core/damage';
 import { ShotReview } from '../core/review';
 import { Weapon } from '../core/weapon';
+import { LESSON_STEPS } from '../core/tutorial';
 import { bestZone, bodyOf, type Body, type Zone } from '../core/zones';
 import type { TiltEvent } from '../core/tilt';
 import { Camera, type CameraError } from '../platform/camera';
@@ -13,6 +14,7 @@ import { sfx, unlockAudio } from '../platform/sfx';
 import { banner } from '../ui/banner';
 import { $, showScreen } from '../ui/dom';
 import { renderHud } from '../ui/hud';
+import { showFloorArt, showLesson } from '../ui/lesson';
 import { Overlay } from '../ui/overlay';
 import { ReplayView } from '../ui/replay';
 import type { Settings } from '../ui/settings';
@@ -21,6 +23,7 @@ import type { Mode, ModeContext, ModeKind } from './modes/mode';
 import { PracticeMode } from './modes/practice';
 import { PvpMode } from './modes/pvp';
 import { RoomDuelMode } from './modes/roomDuel';
+import { TutorialMode } from './modes/tutorial';
 import type { RoomSession } from './roomSession';
 
 /**
@@ -42,6 +45,7 @@ export class Game {
   detectRate = 0;
   private rateAt = 0;
   private paused = false;
+  private warnedAt = -Infinity;
   mode: Mode | null = null;
   session: RoomSession | null = null;
   readonly ctx: ModeContext;
@@ -64,6 +68,10 @@ export class Game {
         else { sfx.go(); vibrate(450); banner('¡YA!', '', 600, true); }
         this.overlay.pulse(n === 0);
       },
+      onTarget: () => !!bestZone(this.bodies, this.overlay.aim()),
+      lesson: showLesson,
+      floorArt: showFloorArt,
+      endTutorial: () => this.endTutorial(),
       weapon: this.weapon,
       holstered: () => (this.motion.available ? this.motion.down : null),
       table: () => (this.session ? this.session.table(this.settings.table) : this.settings.table),
@@ -79,12 +87,16 @@ export class Game {
 
   get playing(): boolean { return !!this.mode; }
 
-  /** Enter the camera screen. Must start from a tap (permissions, audio, fullscreen). */
-  async enter(kind: Extract<ModeKind, 'practice' | 'duelpractice' | 'arena'>): Promise<CameraError | null> {
+  /** The part of entering that has to happen inside the tap: fullscreen, permissions, audio. */
+  prepare(): Promise<CameraError | null> {
     goImmersive();
     this.motion.start();
     unlockAudio();
-    const err = await this.camera.start(this.settings.eco);
+    return this.camera.start(this.settings.eco);
+  }
+  /** Enter the camera screen. Call it from a tap, or call prepare() in the tap and pass its result. */
+  async enter(kind: Extract<ModeKind, 'practice' | 'duelpractice' | 'arena'>, camera = this.prepare()): Promise<CameraError | null> {
+    const err = await camera;
     if (err) { leaveImmersive(); return err; }
     showScreen('game');
     this.setMode(kind === 'duelpractice' ? new LocalDuelMode(this.ctx) : new PracticeMode(this.ctx, kind));
@@ -97,14 +109,15 @@ export class Game {
     return null;
   }
   exit(): void {
-    this.mode = null; this.review.clear(); this.replay.show(null); this.frames.clear(); this.camera.stop(); leaveImmersive();
-    this.session?.room.update({ mode: 'lobby', g: null, lq: null, rdy: null, duel: null, res: null });
+    this.mode = null; this.review.clear(); this.replay.show(null); this.frames.clear(); showLesson(null); showFloorArt(false); this.camera.stop(); leaveImmersive();
+    this.session?.room.update({ mode: 'lobby', g: null, lq: null, tut: null, rdy: null, duel: null, res: null });
   }
 
   setMode(m: Mode): void {
     this.mode = m; this.ctx.session = this.session;
     this.weapon.reload(); this.review.clear(); this.frames.clear();
-    banner('');
+    banner(''); showLesson(null); showFloorArt(false);
+    if (m.kind !== 'tutorial' && this.session?.room.state().tut) this.session.room.update({ tut: null });
     m.start();
     this.refresh();
   }
@@ -115,12 +128,20 @@ export class Game {
     else if ((m.kind === 'pvp' || m.kind === 'duel') && this.session?.host) this.hostStart(m.kind);
   }
 
+  endTutorial(): void { if (this.mode?.kind === 'tutorial') this.setMode(new PracticeMode(this.ctx, 'arena')); }
+
   /** Host picks a mode for both phones. */
   hostStart(kind: 'pvp' | 'duel'): void {
     const s = this.session;
     if (!s?.host) return;
     const o = s.opp();
     if (!o || !o.state.mode || o.state.mode === 'lobby') { banner('Falta el otro jugador', 'Tiene que tocar Entrar a la arena', 1800); return; }
+    const now = performance.now();
+    if (o.state.tut && now - this.warnedAt > 4000) { // let them finish, unless the host insists
+      this.warnedAt = now;
+      banner(`${s.oppName()} está aprendiendo`, `Paso ${o.state.tut} de ${LESSON_STEPS} · tocá de nuevo para arrancar igual`, 3500);
+      return;
+    }
     const id = 'g' + Date.now().toString(36);
     this.setMode(kind === 'pvp' ? new PvpMode(this.ctx, s, id) : new RoomDuelMode(this.ctx, s, id));
   }
@@ -128,9 +149,14 @@ export class Game {
   followHost(): void {
     const s = this.session, h = s?.hostState();
     if (!s || s.host || !h || !this.mode) return;
-    if (typeof h.g !== 'string' || this.mode.id === h.g) return;
-    if (h.mode === 'pvp') this.setMode(new PvpMode(this.ctx, s, h.g));
-    else if (h.mode === 'duel') this.setMode(new RoomDuelMode(this.ctx, s, h.g));
+    // a game the host already finished isn't worth joining (someone who comes in late or reloads)
+    const pvp = h.mode === 'pvp' && h.lq !== 0 && (h.dq ?? 0) < MAX_QUARTERS, duel = h.mode === 'duel' && h.res?.id !== h.g;
+    if (typeof h.g === 'string' && (pvp || duel)) {
+      if (this.mode.id !== h.g) this.setMode(pvp ? new PvpMode(this.ctx, s, h.g) : new RoomDuelMode(this.ctx, s, h.g));
+    } else if (h.teach && !s.taught && this.mode.kind === 'arena' && s.room.state().mode === 'arena') {
+      s.taught = true;
+      this.setMode(new TutorialMode(this.ctx, s));
+    }
   }
   peersChanged(): void { this.followHost(); this.mode?.peersChanged(); this.refresh(); }
 

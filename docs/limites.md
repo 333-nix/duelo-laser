@@ -22,7 +22,9 @@ Condiciones: no para negocios, tiendas, SaaS ni para manejar contraseñas o tarj
 | Base de datos | 500 MB por proyecto | 11 MB (casi todo del sistema) | sobra: solo guardamos salas y miembros, que se borran al día |
 | Usuarios activos | 50.000 por mes (no aclara si cuentan los anónimos) | 1 sesión anónima | sobra |
 | Conexiones en tiempo real | 200 a la vez | 0 | ~100 partidas de 2 jugadores en simultáneo |
-| Mensajes en tiempo real | 2 millones por mes | — | ~650 partidas de 10 minutos por mes (estimado ~3.000 mensajes por partida) |
+| Mensajes en tiempo real | 2 millones por mes | — | ~1.600 partidas de 10 minutos por mes (estimado ~1.200 mensajes por partida: el estado se repite cada 3 s y los pings se espacian al sincronizar) |
+| Cambios de presence | 5 cada 30 s por celu, 10 campos por objeto | 1 al entrar, 2 campos | al pasarse se cierra el canal: por eso el estado va por broadcast |
+| Tamaño de un mensaje | 256 KB | menos de 1 KB | sobra |
 | Tráfico de salida | 5 GB + 5 GB en caché | mínimo | sobra |
 | Edge Functions | 500.000 invocaciones | 0 (no usamos) | — |
 | Almacenamiento de archivos | 1 GB | 0 (no usamos) | — |
@@ -33,4 +35,5 @@ Al pasarse de un límite en el plan Free, la página de precios no detalla qué 
 
 Fuentes:
 - https://supabase.com/pricing
+- https://supabase.com/docs/guides/realtime/limits (consultado el 1/1/2027)
 - https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits

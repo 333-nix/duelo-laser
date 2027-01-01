@@ -38,6 +38,7 @@ export class RoomDuelMode extends BaseMode {
       if (d && d.id === this.id && typeof d.go === 'number' && typeof d.sent === 'number') this.round.schedule(this.s.localGo(d));
     }
     const name = this.s.oppName();
+    this.ctx.floorArt(this.round.phase === 'wait' && !ready);
     if (this.round.phase !== 'wait') this.say('Listos', 'No levantes el celu hasta el ¡ya!');
     else if (!ready) this.say('Apuntá al piso', theirs ? `${name} ya está listo` : 'La cuenta arranca cuando estén los dos');
     else if (!theirs) this.say(`Esperando a ${name}`, 'Tiene que apuntar su celu al piso');

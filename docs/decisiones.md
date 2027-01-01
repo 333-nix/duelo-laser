@@ -11,6 +11,8 @@ Registro de lo que se decidió con el dueño del proyecto (diciembre 2026), para
 | Duelo | Cuando los dos celus apuntan al piso ("enfundados") arranca sola la cuenta 3, 2, 1, ¡ya! y se levanta para disparar. Levantar o disparar desde el "3" hasta el ¡ya! es falta; antes del "3" no pasa nada. Cada paso de la cuenta lleva número gigante, destello de pantalla completa, sonido y vibración. Hasta el 31/12/2026 el ¡ya! caía en un momento al azar: se cambió porque en la primera partida real no se notaba cuándo era. Gana el menor tiempo de acierto; en el duelo cualquier zona cuenta. |
 | Vibración | Solo Android: Safari de iPhone no deja vibrar desde la web. En iPhone la cuenta se nota por el destello y el sonido, que suena aunque el celu esté en silencio (`navigator.audioSession`). |
 | Zonas a la vista | Las zonas de impacto existen pero no se dibujan mientras se juega. Al terminar, el que definió con un disparo ve ese cuadro congelado con las zonas y la mira. Para depurar hay un interruptor en Configuración ("Ver zonas de impacto"). El cuadro queda en la memoria de ese celu: no se guarda ni se manda. |
+| Entrada del invitado | El link o el QR abren una invitación ("Facu te desafía") con un solo botón que lo deja en la arena, sin menú ni sala. Menos de un toque no se puede: el iPhone lo exige para pedir la cámara y el sensor. |
+| Tutorial | Opcional, lo activa el que crea la sala (apagado por defecto). Enseña a apuntar, disparar y apuntar al piso; el host ve en qué paso está y el invitado lo puede saltear. Si el host quiere arrancar antes, la app le avisa y con un segundo toque arranca igual. |
 | Vidas | 5 vidas, contadas en cuartos. |
 | Zonas | Se detecta el esqueleto (MediaPipe Pose Landmarker lite) y no una caja: la caja era demasiado grande. Zonas: cabeza, pecho (centro del torso, "crítico"), resto del torso, brazos, piernas. |
 | Tablas de daño | **Crítico** (por defecto): cabeza 1, pecho 1, resto del torso ½, brazos y piernas ¼. **Escalonado**: cabeza 1, torso ¾, brazos y piernas ¼. Se elige en Configuración; en sala manda la del host. Las piernas en "Crítico" (¼) las agregó Claude porque la idea original no las mencionaba. |
@@ -25,7 +27,7 @@ Registro de lo que se decidió con el dueño del proyecto (diciembre 2026), para
 | Plataforma | Empezó como página de Claude (artifact); se pasó a web app propia porque en iPhone la barra del visor no se podía sacar y el segundo jugador necesitaba cuenta de Claude. |
 | Stack | Vite + TypeScript, un módulo por parte, sin framework de UI. |
 | Hosting | GitHub Pages (repo público: el plan gratis no publica repos privados). |
-| Red | Supabase Realtime: presence lleva el estado de cada jugador, broadcast lleva los pings del reloj. |
+| Red | Supabase Realtime: presence dice quién está y broadcast lleva el estado de cada jugador y los pings del reloj. Al principio el estado iba por presence, pero el plan gratis permite 5 cambios cada 30 s por celu y al pasarse cierra el canal (comprobado el 1/1/2027). |
 | Jugadores | 2 por sala (hasta 6 conexiones, el resto mira). Con 3 o más el detector no sabe a quién le diste: haría falta identificar jugadores (color o marca). |
 | Quién decide | Cada celu juzga sus disparos (cliente autoritativo). Validar en servidor solo tendría sentido con ranking competitivo. |
 | Reloj | Los invitados estiman el desfase con el host por ping/pong (se queda la muestra de menor ida y vuelta). Cada celu publica si está listo (`rdy`) y, cuando están los dos, el host agenda el ¡ya! en su reloj. |
