@@ -35,6 +35,7 @@ if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) Ob
 
 const panel = wireSettingsPanel(settings, {
   onEco: () => { if (game.camera.on) void game.camera.restart(settings.eco).then(diag); },
+  onZones: () => game.applySettings(),
   onTable: t => game.session?.host && game.session.room.update({ dp: t }),
   current: () => ({ table: game.ctx.table(), locked: !!game.session && !game.session.host })
 });
@@ -49,7 +50,7 @@ async function play(kind: 'practice' | 'duelpractice' | 'arena'): Promise<void> 
   menuMsg('');
   const err = await game.enter(kind);
   if (err) { screenBack(); menuMsg(cameraText[err]); $('arenaNote').textContent = cameraText[err]; return; }
-  if (kind === 'arena') game.session?.room.update({ mode: 'arena', g: null, duel: null, res: null });
+  if (kind === 'arena') game.session?.room.update({ mode: 'arena', g: null, rdy: null, duel: null, res: null });
   game.peersChanged();
 }
 

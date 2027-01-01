@@ -16,11 +16,11 @@ export const CAMERA = {
 } as const;
 
 export const DUEL = {
-  /** time to point the phone at the floor before the round arms */
-  armGraceMs: 1800,
-  /** "¡ya!" comes this long after the start, plus a random extra */
-  goMinMs: 4000,
-  goRandMs: 2500,
+  /** pause between "both phones are down" and the "3"; gives the message time to reach the guest */
+  leadMs: 700,
+  /** 3, 2, 1, ¡ya! */
+  beats: 3,
+  beatMs: 1000,
   /** no hit within this window after "¡ya!" counts as a miss */
   timeoutMs: 5000
 } as const;

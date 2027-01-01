@@ -10,8 +10,10 @@ export type ModeKind = 'practice' | 'duelpractice' | 'arena' | 'pvp' | 'duel';
 export interface ModeContext {
   now(): number;
   banner(big: string, sub?: string, ms?: number): void;
-  sound(name: 'hit' | 'hurt' | 'go' | 'empty'): void;
+  sound(name: 'hit' | 'hurt' | 'empty'): void;
   hurt(): void;
+  /** duel countdown: 3, 2, 1, and 0 for "¡ya!" (sound, vibration, flash and text) */
+  beat(n: number): void;
   weapon: Weapon;
   /** null when the phone has no motion sensor */
   holstered(): boolean | null;
@@ -25,6 +27,10 @@ export interface Mode {
   readonly kind: ModeKind;
   /** finished; the host (or the solo player) may start another round */
   over: boolean;
+  /** a hit now could decide the round: keep its frame to show it at the end */
+  readonly replays: boolean;
+  /** the round was decided by my last hit */
+  myShot: boolean;
   label(): string;
   /** quarters, when the mode has lives */
   lives(): number | null;
@@ -45,6 +51,8 @@ export interface Mode {
 export abstract class BaseMode implements Mode {
   abstract readonly kind: ModeKind;
   over = false;
+  get replays(): boolean { return false; }
+  myShot = false;
   readonly id: string | null = null;
   constructor(protected ctx: ModeContext) {}
   abstract label(): string;

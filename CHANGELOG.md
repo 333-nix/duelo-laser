@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- Duelo: cuando los dos apuntan al piso arranca la cuenta 3, 2, 1, ¡ya!, con número gigante, destello, sonido y vibración (en Android). Reemplaza al ¡ya! en un momento al azar.
+- En iPhone el juego suena aunque el celu esté en silencio.
+- Las zonas de impacto ya no se ven mientras se juega. Al terminar, el que definió ve el cuadro de ese disparo. Interruptor "Ver zonas de impacto" en Configuración para depurar.
 - Arma nueva: bláster alienígena en primera persona, inclinado hacia la mira. Las celdas de energía muestran las balas y se apaga en rojo cuando no quedan.
 
 ## 1.0.0-alpha — 2026-12-29 (QA)

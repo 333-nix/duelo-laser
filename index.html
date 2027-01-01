@@ -101,8 +101,10 @@
 <section id="game" class="screen" aria-label="Juego">
   <video id="cam" playsinline muted autoplay></video>
   <canvas id="ov"></canvas>
+  <canvas id="replay" aria-hidden="true"></canvas>
   <svg id="beam" aria-hidden="true"></svg>
   <div id="flash"></div>
+  <div id="pulse"></div>
   <svg id="cross" viewBox="0 0 64 64" aria-hidden="true">
     <circle cx="32" cy="32" r="18"/><line x1="32" y1="2" x2="32" y2="14"/><line x1="32" y1="50" x2="32" y2="62"/><line x1="2" y1="32" x2="14" y2="32"/><line x1="50" y1="32" x2="62" y2="32"/>
   </svg>
@@ -110,7 +112,7 @@
   <button id="fire" aria-label="Disparar"></button>
   <div class="hud">
     <div class="chip" id="lives" aria-label="Vidas"></div>
-    <div class="mid"><div class="chip" id="info">Práctica</div><div class="chip small" id="tilt"></div></div>
+    <div class="mid"><div class="chip" id="info">Práctica</div><div class="chip small" id="tilt"></div><div class="chip small" id="replayTag"></div></div>
     <div class="chip" id="ammo" aria-label="Balas"></div>
   </div>
   <div id="cfg" class="cfg" hidden role="dialog" aria-label="Configuración">
@@ -122,6 +124,7 @@
     </fieldset>
     <div class="cfgCol">
     <label class="sw"><input type="checkbox" id="eco"><span class="knob"></span><span><strong>Bajo consumo</strong><br><span class="note">Cámara a 640×480 y unas 4 detecciones por segundo en vez de 11. Calienta menos.</span></span></label>
+    <label class="sw"><input type="checkbox" id="zones"><span class="knob"></span><span><strong>Ver zonas de impacto</strong><br><span class="note">Para depurar: dibuja lo que detecta mientras jugás.</span></span></label>
     <div class="note" id="diag"></div>
     </div>
   </div>

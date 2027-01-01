@@ -13,8 +13,9 @@ export class PvpMode extends BaseMode {
 
   label(): string { return `Vos ${livesText(this.lq)} · ${this.s.oppName()} ${livesText(this.oppLives())}`; }
   lives(): number { return this.lq; }
+  get replays(): boolean { return !this.over && this.dealt < MAX_QUARTERS; }
   start(): void {
-    this.s.room.update({ mode: 'pvp', g: this.id, dq: 0, lq: MAX_QUARTERS, duel: null, res: null, ...(this.s.host ? { dp: this.ctx.table() } : {}) });
+    this.s.room.update({ mode: 'pvp', g: this.id, dq: 0, lq: MAX_QUARTERS, rdy: null, duel: null, res: null, ...(this.s.host ? { dp: this.ctx.table() } : {}) });
     this.ctx.banner('¡A jugar!', '5 vidas cada uno', 1500);
   }
   private oppState() { const o = this.s.opp(); return o && o.state.g === this.id ? o.state : null; }
@@ -41,7 +42,7 @@ export class PvpMode extends BaseMode {
         if (lq > 0) this.ctx.banner('¡Te dieron!', `Te quedan ${livesText(lq)} vidas`, 700);
       }
       if (!this.over && this.lq === 0) { this.over = true; this.ctx.banner('Perdiste', `${this.s.oppName()} gana esta`); }
-      else if (!this.over && o.lq === 0) { this.over = true; this.ctx.banner('¡Ganaste!', `Te quedaron ${livesText(this.lq)} vidas`); }
+      else if (!this.over && o.lq === 0) { this.over = this.myShot = true; this.ctx.banner('¡Ganaste!', `Te quedaron ${livesText(this.lq)} vidas`); }
     }
     this.ctx.refresh();
   }

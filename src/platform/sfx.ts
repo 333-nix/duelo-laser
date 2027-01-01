@@ -3,6 +3,9 @@ let ac: AudioContext | null = null;
 export function unlockAudio(): void {
   try {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    // iPhone: without this, the silent switch also silences the game
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = 'playback';
     ac ??= new AC();
     void ac.resume();
   } catch { /* no audio */ }
@@ -23,5 +26,7 @@ export const sfx = {
   hurt: () => beep(180, 0.35, 'sawtooth', 0.16, 60),
   empty: () => beep(90, 0.05, 'square', 0.1),
   reload: () => { beep(300, 0.06, 'square', 0.1); setTimeout(() => beep(520, 0.08, 'square', 0.1), 90); },
-  go: () => beep(880, 0.25, 'triangle', 0.18)
+  /** countdown beat: a click with a low buzz you can feel in the hand */
+  tick: () => { beep(520, 0.14, 'square', 0.3); beep(110, 0.18, 'sawtooth', 0.4); },
+  go: () => { beep(1040, 0.5, 'square', 0.35); beep(1560, 0.5, 'square', 0.2); beep(130, 0.4, 'sawtooth', 0.4); }
 };

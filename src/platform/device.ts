@@ -16,6 +16,7 @@ export function leaveImmersive(): void {
 export function keepAwake(): void {
   navigator.wakeLock?.request('screen').then(w => { wake = w; }).catch(() => undefined);
 }
+/** Android only: Safari on iPhone has no vibration API. */
 export function vibrate(ms: number): void { try { navigator.vibrate?.(ms); } catch { /* iOS */ } }
 /** True when launched from the home screen (no browser bars). */
 export const isInstalled = (): boolean =>

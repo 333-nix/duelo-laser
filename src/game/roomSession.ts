@@ -28,7 +28,7 @@ export class RoomSession {
       this.clock.sample(d.t, d.h, performance.now());
       this.onChange();
     });
-    const initial: PlayerState = { n: nick.slice(0, 16) || 'Jugador', host: this.host, mode: 'lobby', g: null, dq: 0, lq: null, dp: this.host ? table : null, duel: null, res: null };
+    const initial: PlayerState = { n: nick.slice(0, 16) || 'Jugador', host: this.host, mode: 'lobby', g: null, dq: 0, lq: null, dp: this.host ? table : null, rdy: null, duel: null, res: null };
     await this.room.join(initial);
     if (!this.host) this.timer = setInterval(() => { if (this.opp()) this.room.send('ping', { n: ++this.pingN, t: performance.now(), from: this.room.me }); }, 800);
   }
