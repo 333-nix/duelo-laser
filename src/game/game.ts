@@ -10,7 +10,7 @@ import { PoseDetector } from '../platform/detector';
 import { goImmersive, keepAwake, leaveImmersive, vibrate } from '../platform/device';
 import { FrameBank } from '../platform/frames';
 import { Motion } from '../platform/motion';
-import { sfx, unlockAudio } from '../platform/sfx';
+import { setMuted, sfx, unlockAudio } from '../platform/sfx';
 import { banner } from '../ui/banner';
 import { $, showScreen } from '../ui/dom';
 import { renderHud } from '../ui/hud';
@@ -83,7 +83,7 @@ export class Game {
     requestAnimationFrame(this.loop);
   }
 
-  applySettings(): void { this.overlay.showZones = this.settings.zones; }
+  applySettings(): void { this.overlay.showZones = this.settings.zones; setMuted(this.settings.mute); }
 
   get playing(): boolean { return !!this.mode; }
 

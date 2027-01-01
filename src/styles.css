@@ -17,7 +17,7 @@ input{min-height:48px;font-size:16px;border-radius:14px;border:2px solid #5a3fa0
 .poster{background:var(--coral);border-radius:22px;padding:18px;position:relative;overflow:hidden;min-height:220px;display:flex;flex-direction:column;justify-content:space-between}
 .poster h1{font-size:clamp(36px,7vw,52px);color:#fff}
 .poster p{margin:6px 0 0;color:#ffe9e4;max-width:30ch}
-.poster svg{width:100%;height:auto;max-height:46vh}
+.poster>svg{width:100%;height:auto;max-height:46vh}
 .col{display:grid;gap:12px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .row>*{flex:1 1 140px}
@@ -27,7 +27,7 @@ input{min-height:48px;font-size:16px;border-radius:14px;border:2px solid #5a3fa0
 .warn{color:var(--sun);font-size:14px}
 claude-share{display:inline-flex}
 .card button:not(.go):not(.alt){background:#45288a}
-@media(max-height:500px){.screen#menu .poster svg{display:none}.poster{min-height:0}.poster h1{font-size:36px}.wrap{gap:12px;align-items:start}.card{padding:10px;gap:8px}.col{gap:8px}button,input{min-height:44px}}
+@media(max-height:500px){.screen#menu .poster>svg{display:none}.poster{min-height:0}.poster h1{font-size:36px}.wrap{gap:12px;align-items:start}.card{padding:10px;gap:8px}.col{gap:8px}button,input{min-height:44px}}
 /* invitation and lobby */
 button:disabled{opacity:.6;cursor:default}
 .link{background:none;color:var(--soft);font-weight:500;text-decoration:underline;text-underline-offset:3px}
@@ -112,7 +112,10 @@ button:disabled{opacity:.6;cursor:default}
 #game.cfg-open .mid,#game.cfg-open #act{visibility:hidden}
 .bar button{pointer-events:auto;min-height:44px;padding:8px 14px;background:#150a30cc;font-size:15px}
 #tilt{font-weight:700}
-#bCfg{display:inline-flex;align-items:center;justify-content:center;width:44px;padding:0}
+#bCfg,.bar .mute,.poster .mute{display:inline-flex;align-items:center;justify-content:center;width:44px;padding:0}
+.poster .mute{position:absolute;right:12px;top:12px;min-height:44px;background:#22104acc}
+.mute[aria-pressed=true]{color:var(--soft)}
+.mute[aria-pressed=true] .on,.mute[aria-pressed=false] .off{display:none}
 .cfg{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:calc(64px + max(10px,env(safe-area-inset-bottom)));z-index:5;width:min(360px,calc(100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-height:calc(100% - 64px - max(10px,env(safe-area-inset-bottom)) - max(10px,env(safe-area-inset-top)) - 60px);overflow:auto;background:var(--deep);border:2px solid #5a3fa0;border-radius:18px;padding:12px 14px;display:grid;gap:10px;box-shadow:0 8px 30px #0008;font-size:15px}
 .cfgCol{display:grid;gap:10px;align-content:start}
 @media(orientation:landscape) and (max-height:500px){.cfg{width:min(640px,calc(100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px}.cfgHead{grid-column:1/-1}}

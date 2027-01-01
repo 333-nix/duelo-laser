@@ -1,17 +1,25 @@
-/** Tiny synth sounds with WebAudio; unlock() must run inside a tap. */
+/** Tiny synth sounds with WebAudio; unlockAudio() must run inside a tap. */
 let ac: AudioContext | null = null;
+let muted = false;
 export function unlockAudio(): void {
+  if (muted) return;
   try {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    // iPhone: without this, the silent switch also silences the game
+    // iPhone: mix with the music the player already has on. 'playback' would sound even with
+    // the silent switch on, but it's exclusive: it pauses Spotify and the like.
     const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-    if (session) session.type = 'playback';
+    if (session) session.type = 'ambient';
     ac ??= new AC();
     void ac.resume();
   } catch { /* no audio */ }
 }
+/** Muted, the audio engine stops instead of playing at volume 0, so the phone doesn't count us as playing. */
+export function setMuted(on: boolean): void {
+  muted = on;
+  if (on) void ac?.suspend().catch(() => undefined);
+}
 function beep(freq: number, dur: number, type: OscillatorType = 'square', vol = 0.12, slide = 0): void {
-  if (!ac) return;
+  if (!ac || muted) return; // a suspended engine would queue the sounds and play them all at once later
   try {
     const o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.value = freq;
