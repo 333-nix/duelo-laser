@@ -24,6 +24,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Check that the version went up if the app changed
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: git fetch --depth=1 origin "$BASE" && node scripts/check-version.mjs FETCH_HEAD
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -43,3 +48,16 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # One tag per published version. Publishing again without a new version leaves the tag where it was.
+  tag:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          tag="v$(node -p "require('./package.json').version")"
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then echo "$tag already exists"; exit 0; fi
+          git tag "$tag" && git push origin "$tag"
