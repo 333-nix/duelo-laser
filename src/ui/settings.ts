@@ -10,18 +10,21 @@ export class Settings {
   /** guests of my rooms start with the tutorial */
   teach = false;
   mute = false;
+  /** id of the blaster skin (see core/skins.ts) */
+  skin: string | null = null;
   constructor() {
     try {
       this.eco = localStorage.getItem('dl-eco') === '1';
       this.zones = localStorage.getItem('dl-zones') === '1';
       this.teach = localStorage.getItem('dl-teach') === '1';
       this.mute = localStorage.getItem('dl-mute') === '1';
+      this.skin = localStorage.getItem('dl-skin');
       const t = localStorage.getItem('dl-dp');
       if (isTable(t)) this.table = t;
     } catch { /* private mode */ }
   }
   save(): void {
-    try { localStorage.setItem('dl-eco', this.eco ? '1' : '0'); localStorage.setItem('dl-dp', this.table); localStorage.setItem('dl-zones', this.zones ? '1' : '0'); localStorage.setItem('dl-teach', this.teach ? '1' : '0'); localStorage.setItem('dl-mute', this.mute ? '1' : '0'); } catch { /* ignore */ }
+    try { localStorage.setItem('dl-eco', this.eco ? '1' : '0'); localStorage.setItem('dl-dp', this.table); localStorage.setItem('dl-zones', this.zones ? '1' : '0'); localStorage.setItem('dl-teach', this.teach ? '1' : '0'); localStorage.setItem('dl-mute', this.mute ? '1' : '0'); if (this.skin) localStorage.setItem('dl-skin', this.skin); } catch { /* ignore */ }
   }
 }
 

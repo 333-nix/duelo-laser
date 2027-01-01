@@ -23,6 +23,7 @@ src/
     tilt.ts            "¿está apuntando al piso?" con histéresis
     weapon.ts          balas y recarga
     invite.ts          link de invitación
+    skins.ts           colores de cada skin del arma
     tutorial.ts        pasos del tutorial
   platform/            acceso al dispositivo
     camera.ts  motion.ts  detector.ts (MediaPipe pose)  sfx.ts  device.ts

@@ -1,5 +1,6 @@
 import { coverFit, toScreen, toVideo, type Cover, type Pt } from '../core/geometry';
 import { zoneAt, type Body, type Zone } from '../core/zones';
+import { rgba } from '../core/skins';
 import { BlasterView } from './blaster';
 import { $ } from './dom';
 
@@ -66,7 +67,7 @@ export class Overlay {
   beam(hit: boolean): void {
     const W = innerWidth, H = innerHeight, svg = $('beam'), m = this.blaster.muzzle();
     const from = { x: W / 2 + m.x, y: H / 2 + m.y };
-    const col = hit ? CORAL : '#3ee6b5';
+    const col = hit ? CORAL : rgba(this.blaster.skin.energy);
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML =
       `<line x1="${from.x}" y1="${from.y}" x2="${W / 2}" y2="${H / 2}" stroke="${col}" stroke-width="8" stroke-linecap="round"/>` +

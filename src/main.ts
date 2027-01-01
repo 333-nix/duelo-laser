@@ -11,6 +11,7 @@ import { sfx, unlockAudio } from './platform/sfx';
 import { banner } from './ui/banner';
 import { $, showScreen } from './ui/dom';
 import { showQr } from './ui/qr';
+import { wireSkinPicker } from './ui/skinPicker';
 import { Settings, wireMute, wireSettingsPanel } from './ui/settings';
 import type { CameraError } from './platform/camera';
 import { APP } from './config';
@@ -47,6 +48,8 @@ wireMute(settings, () => {
   game.applySettings();
   if (!settings.mute) { unlockAudio(); sfx.reload(); } // still inside the tap; the sound confirms it's back
 });
+
+wireSkinPicker(settings, () => game.applySettings());
 
 /** Messages before the game: the menu, the invitation and the lobby each have a line for them. */
 const say = (t: string) => { for (const id of ['menuMsg', 'inviteMsg', 'arenaMsg']) $(id).textContent = t; };
